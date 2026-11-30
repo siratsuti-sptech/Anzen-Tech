@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cozinhas · Dashboard de Monitoramento de GLP</title>
+    <link rel="stylesheet" href="../css/dashboard-style.css">
+    <script src="../js/sessao.js"></script>
+    <script src="../js/cozinhas-store.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+</head>
+<body class="dashboard-page page-cozinhas" onload="validarSessao()">
+    <div class="janela com-sidebar">
+        <div class="layout-lateral">
+            <aside class="sidebar" aria-label="Navegação principal">
+                <a class="brand sidebar-brand" href="../index.html" aria-label="AnzenTech - Início">
+                    <img src="../assets/icon/安.png" alt="">
+                    <span>Anzen<span>Tech</span></span>
+                </a>
+
+                <nav class="sidebar-nav" aria-label="Páginas">
+                    <a class="side-link" href="../index.html">Início</a>
+                    <a class="side-link" href="./dashboard.html">Visão geral</a>
+                    <a class="side-link" href="./configuracoes.html">Configurações</a>
+                </nav>
+
+                <p class="sidebar-subtitulo">Cozinhas</p>
+                <nav class="side-abas" id="abas-cozinhas" aria-label="Cozinhas"></nav>
+
+                <div class="sidebar-footer">
+                    <p class="sidebar-user">Olá, <span id="b_usuario">usuário</span></p>
+                    <button class="btn-logout" type="button" onclick="limparSessao()">Sair</button>
+                </div>
+            </aside>
+
+            <div class="conteudo-lateral">
+                <main class="dashboard-conteudo">
+                    <section class="view" id="view-cozinha" aria-labelledby="cz-nome">
+                        <p class="aviso-conexao" id="aviso-conexao" role="alert" hidden></p>
+
+                        <div class="cozinha-topo">
+                            <h2 id="cz-nome">Carregando…</h2>
+                            <span class="selo" id="cz-selo"></span>
+                            <p class="card-subtitulo" id="cz-leitura"></p>
+                        </div>
+
+                        <!-- Filtros: período, sensor e datas (período personalizado) -->
+                        <section class="card filtros" aria-label="Filtros do painel">
+                            <div class="campo">
+                                <label for="filtro-periodo">Período</label>
+                                <select id="filtro-periodo">
+                                    <option value="tempo-real">Tempo real (últimos 3 min)</option>
+                                    <option value="24h">Últimas 24 horas</option>
+                                    <option value="hoje">Hoje</option>
+                                    <option value="ontem">Ontem</option>
+                                    <option value="7d">Últimos 7 dias</option>
+                                    <option value="30d">Últimos 30 dias</option>
+                                    <option value="personalizado">Personalizado</option>
+                                </select>
+                            </div>
+                            <div class="campo">
+                                <label for="filtro-sensor">Sensor</label>
+                                <select id="filtro-sensor">
+                                    <option value="todos">Todos os sensores</option>
+                                </select>
+                            </div>
+                            <div class="campo campo-data" id="campo-de" hidden>
+                                <label for="filtro-de">De</label>
+                                <input type="date" id="filtro-de">
+                            </div>
+                            <div class="campo campo-data" id="campo-ate" hidden>
+                                <label for="filtro-ate">Até</label>
+                                <input type="date" id="filtro-ate">
+                            </div>
+                            <button class="btn-filtro" id="btn-aplicar" type="button" hidden>Aplicar</button>
+                            <p class="filtro-aviso" id="filtro-aviso" role="alert" hidden></p>
+                        </section>
+
+                        <div class="kpis" id="kpis-sensores" aria-label="Leitura atual dos sensores"></div>
+
+                        <div class="graficos">
+                            <section class="card card-grafico">
+                                <div class="card-cabecalho">
+                                    <div>
+                                        <h2>Concentração de GLP ao longo do tempo</h2>
+                                        <p class="card-subtitulo" id="grafico-subtitulo"></p>
+                                    </div>
+                                </div>
+                                <div class="area-grafico">
+                                    <canvas id="myChart" role="img" aria-label="Gráfico de linhas da concentração de GLP por sensor"></canvas>
+                                    <p class="grafico-vazio" id="grafico-vazio" hidden></p>
+                                </div>
+                            </section>
+
+                            <section class="card card-historico" aria-labelledby="historico-titulo">
+                                <div class="historico-cabecalho">
+                                    <div>
+                                        <h2 id="historico-titulo">Histórico de eventos</h2>
+                                        <p class="card-subtitulo" id="historico-subtitulo">Eventos no período selecionado</p>
+                                    </div>
+
+                                    <div class="filtro-wrap">
+                                        <button class="btn-filtro" id="btn-filtro-historico" type="button"
+                                                aria-expanded="false" aria-controls="menu-filtro-historico">
+                                            <span aria-hidden="true">☷</span> Filtrar
+                                        </button>
+                                        <div class="menu-filtro" id="menu-filtro-historico" role="group" aria-label="Filtrar eventos" hidden>
+                                            <button type="button" class="opcao-filtro selecionado" data-filtro="todos">Todos os eventos</button>
+                                            <button type="button" class="opcao-filtro" data-filtro="critico">Somente críticos</button>
+                                            <button type="button" class="opcao-filtro" data-filtro="atencao">Somente atenção</button>
+                                            <button type="button" class="opcao-filtro" data-filtro="ativo">Somente ativos</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <ul class="historico" id="lista-historico"></ul>
+                                <p class="historico-vazio" id="historico-vazio" hidden>Nenhum evento encontrado no período.</p>
+                            </section>
+                        </div>
+
+                        <section class="medidas-secao" aria-labelledby="medidas-titulo">
+                            <h2 class="medidas-titulo" id="medidas-titulo">Medidas a serem tomadas</h2>
+                            <div class="medidas">
+                                <article class="nivel nivel-normal" data-nivel="normal">
+                                    <h3>Normal <span class="faixa">Até 300 PPM</span> <span class="nivel-atual">Nível atual</span></h3>
+                                    <p>Sem ação. Rotina normal.</p>
+                                </article>
+                                <article class="nivel nivel-atencao" data-nivel="atencao">
+                                    <h3>Atenção <span class="faixa">301 a 999 PPM</span> <span class="nivel-atual">Nível atual</span></h3>
+                                    <p>Ventile e verifique mangueira e regulador.</p>
+                                </article>
+                                <article class="nivel nivel-critico" data-nivel="critico">
+                                    <h3>Crítico <span class="faixa">1.000 PPM ou mais</span> <span class="nivel-atual">Nível atual</span></h3>
+                                    <p>Feche o registro · Ventile · Evacue · <strong>Ligue 193</strong></p>
+                                </article>
+                            </div>
+                        </section>
+                    </section>
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    (function () {
+        'use strict';
+
+        // ===== Configuração =====
+        const INTERVALO_ATUALIZACAO = 2000;      // ms: cozinhas/sensores e período "tempo real"
+        const CICLOS_PERIODO_LONGO = 8;          // demais períodos: a cada 8 ciclos (16 s)
+        const LIMITE_ATENCAO = CozinhasStore.LIMITE_ATENCAO;
+        const LIMITE_CRITICO = CozinhasStore.LIMITE_CRITICO;
+        const NIVEIS = CozinhasStore.NIVEIS;
+        const nivelDe = CozinhasStore.nivelDe;
+        const CORES_SENSORES = ['#1d4ed8', '#c026d3', '#475569', '#0f766e', '#b45309', '#7c3aed', '#be123c', '#0369a1'];
+
+        const ROTULOS_PERIODO = {
+            'tempo-real': 'Tempo real · últimos 3 minutos',
+            '24h': 'Últimas 24 horas',
+            'hoje': 'Hoje',
+            'ontem': 'Ontem',
+            '7d': 'Últimos 7 dias',
+            '30d': 'Últimos 30 dias'
+        };
+        const NOTA_AGRUPAMENTO = {
+            5: ' · máximo a cada 5 segundos',
+            60: ' · máximo por minuto',
+            3600: ' · máximo por hora',
+            14400: ' · máximo a cada 4 horas',
+            86400: ' · máximo por dia'
+        };
+
+        // ===== Estado da tela =====
+        const estado = {
+            cozinha: null,
+            periodo: 'tempo-real',
+            de: '', ate: '',
+            sensor: 'todos',          // 'todos' ou o idSensor (texto)
+            filtroHistorico: 'todos'
+        };
+        let cozinhas = [];
+        let dados = null;            // última resposta de /leituras/cozinha
+        let dadosDaCozinha = null;   // cozinha a que "dados" se refere
+        let sequencia = 0;           // descarta respostas antigas quando o filtro muda
+        let ciclo = 0;
+
+        // ===== Formatação =====
+        const fmtPPM = function (n) { return Math.round(Number(n)).toLocaleString('pt-BR'); };
+        // "momento" chega do banco como 'AAAA-MM-DD HH:MM:SS'
+        function partes(m) {
+            return { a: m.slice(0, 4), me: m.slice(5, 7), d: m.slice(8, 10), h: m.slice(11, 13), mi: m.slice(14, 16), s: m.slice(17, 19), dia: m.slice(0, 10) };
+        }
+        function fmtDiaIso(iso) { return iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4); }
+        function fmtDM(iso) { return iso.slice(8, 10) + '/' + iso.slice(5, 7); }
+
+        function fmtQuando(momento, comSegundos) {
+            const p = partes(momento);
+            const hora = p.h + ':' + p.mi + (comSegundos ? ':' + p.s : '');
+            if (dados && p.dia === dados.hoje) return 'Hoje, ' + hora;
+            if (dados && p.dia === dados.ontem) return 'Ontem, ' + hora;
+            return p.d + '/' + p.me + '/' + p.a + ', ' + hora;
+        }
+
+        function rotuloPonto(momento, segundos, variosDias) {
+            const p = partes(momento);
+            if (segundos < 60) return p.h + ':' + p.mi + ':' + p.s;
+            if (segundos === 60) return (variosDias ? p.d + '/' + p.me + ' ' : '') + p.h + ':' + p.mi;
+            if (segundos < 86400) return p.d + '/' + p.me + ' ' + p.h + 'h';
+            return p.d + '/' + p.me;
+        }
+
+        function tituloPonto(momento, segundos) {
+            const p = partes(momento);
+            const data = p.d + '/' + p.me + '/' + p.a;
+            if (segundos < 60) return data + ', ' + p.h + ':' + p.mi + ':' + p.s + ' (máximo em ' + segundos + ' s)';
+            if (segundos === 60) return data + ', ' + p.h + ':' + p.mi;
+            if (segundos < 86400) {
+                const fimHora = String(Number(p.h) + segundos / 3600 - 1).padStart(2, '0');
+                return data + ', ' + p.h + ':00 a ' + fimHora + ':59 (máximo)';
+            }
+            return data + ' (máximo do dia)';
+        }
+
+        function rotuloPeriodo() {
+            if (estado.periodo === 'personalizado') {
+                return estado.de === estado.ate ? fmtDiaIso(estado.de) : fmtDiaIso(estado.de) + ' a ' + fmtDiaIso(estado.ate);
+            }
+            if (estado.periodo === 'hoje' && dados && dados.hoje) return 'Hoje, ' + fmtDM(dados.hoje);
+            if (estado.periodo === 'ontem' && dados && dados.ontem) return 'Ontem, ' + fmtDM(dados.ontem);
+            return ROTULOS_PERIODO[estado.periodo];
+        }
+
+        // ===== Dados da cozinha atual =====
+        function cozinhaAtual() {
+            return cozinhas.filter(function (c) { return c.id === estado.cozinha; })[0] || null;
+        }
+        function corSensor(i) { return CORES_SENSORES[i % CORES_SENSORES.length]; }
+        function sensorVisivel(sensor) { return estado.sensor === 'todos' || String(sensor.id) === estado.sensor; }
+
+        // Organiza as leituras em uma série por sensor, alinhadas pelos mesmos momentos (eixo X).
+        function montarSeries(c) {
+            const vazio = { momentos: [], porSensor: {} };
+            if (!c || !dados || dadosDaCozinha !== c.id) return vazio;
+            const momentos = [];
+            const vistos = {};
+            const mapa = {};
+            dados.leituras.forEach(function (l) {
+                if (!vistos[l.momento]) { vistos[l.momento] = true; momentos.push(l.momento); }
+                (mapa[l.fkSensor] = mapa[l.fkSensor] || {})[l.momento] = l.ppm;
+            });
+            momentos.sort();
+            const porSensor = {};
+            c.sensores.forEach(function (sensor) {
+                const m = mapa[sensor.id] || {};
+                porSensor[sensor.id] = momentos.map(function (momento) {
+                    return Object.prototype.hasOwnProperty.call(m, momento) ? m[momento] : null;
+                });
+            });
+            return { momentos: momentos, porSensor: porSensor };
+        }
+
+        function picoNoPeriodo(series, idSensor) {
+            const valores = (series.porSensor[idSensor] || []).filter(function (v) { return v !== null; });
+            return valores.length ? Math.max.apply(null, valores) : null;
+        }
+
+        // Evento = sequência de pontos acima de 300 PPM em um sensor; vale o pico da sequência.
+        // "Ativo" = a sequência chega ao último ponto do sensor e a leitura atual ainda está acima de 300.
+        function eventosDa(c, series) {
+            const periodoAtual = estado.periodo !== 'ontem'
+                && (estado.periodo !== 'personalizado' || !dados || estado.ate >= dados.hoje);
+            const lista = [];
+            c.sensores.forEach(function (sensor) {
+                if (!sensorVisivel(sensor)) return;
+                const serie = series.porSensor[sensor.id] || [];
+                let ultimo = -1;
+                serie.forEach(function (v, i) { if (v !== null) ultimo = i; });
+                let i = 0;
+                while (i < serie.length) {
+                    if (serie[i] !== null && serie[i] > LIMITE_ATENCAO) {
+                        let j = i, pico = serie[i], ip = i;
+                        while (j + 1 < serie.length && (serie[j + 1] === null || serie[j + 1] > LIMITE_ATENCAO)) {
+                            j++;
+                            if (serie[j] !== null && serie[j] > pico) { pico = serie[j]; ip = j; }
+                        }
+                        while (j > i && serie[j] === null) j--;
+                        lista.push({
+                            sensor: sensor,
+                            pico: pico,
+                            momento: series.momentos[ip],
+                            nivel: nivelDe(pico),
+                            ativo: periodoAtual && j === ultimo && sensor.ppm !== null && sensor.ppm > LIMITE_ATENCAO
+                        });
+                        i = j + 1;
+                    } else { i++; }
+                }
+            });
+            lista.sort(function (a, b) { return a.momento < b.momento ? 1 : (a.momento > b.momento ? -1 : 0); });
+            return lista;
+        }
+
+        // ===== Elementos =====
+        const el = {
+            abas: document.getElementById('abas-cozinhas'),
+            avisoConexao: document.getElementById('aviso-conexao'),
+            nome: document.getElementById('cz-nome'),
+            selo: document.getElementById('cz-selo'),
+            leitura: document.getElementById('cz-leitura'),
+            periodo: document.getElementById('filtro-periodo'),
+            sensor: document.getElementById('filtro-sensor'),
+            campoDe: document.getElementById('campo-de'),
+            campoAte: document.getElementById('campo-ate'),
+            de: document.getElementById('filtro-de'),
+            ate: document.getElementById('filtro-ate'),
+            aplicar: document.getElementById('btn-aplicar'),
+            filtroAviso: document.getElementById('filtro-aviso'),
+            kpis: document.getElementById('kpis-sensores'),
+            niveis: document.querySelectorAll('.nivel'),
+            graficoSub: document.getElementById('grafico-subtitulo'),
+            canvas: document.getElementById('myChart'),
+            graficoVazio: document.getElementById('grafico-vazio'),
+            lista: document.getElementById('lista-historico'),
+            vazio: document.getElementById('historico-vazio'),
+            histSub: document.getElementById('historico-subtitulo'),
+            btnHistorico: document.getElementById('btn-filtro-historico'),
+            menuHistorico: document.getElementById('menu-filtro-historico'),
+            opcoesHistorico: document.querySelectorAll('#menu-filtro-historico .opcao-filtro')
+        };
+
+        // ===== Renderização =====
+        function renderAbas() {
+            el.abas.innerHTML = CozinhasStore.ordenar(cozinhas).map(function (c) {
+                const st = CozinhasStore.statusCozinha(c);
+                const atual = c.id === estado.cozinha ? ' aria-current="page"' : '';
+                return '<a class="side-link side-cozinha" href="#cozinha-' + c.id + '" data-view="' + c.id + '"' + atual + '>'
+                    + '<span class="ponto ponto-' + st.nivel + '" aria-hidden="true"></span>'
+                    + '<span>' + CozinhasStore.escapar(c.nome) + '</span>'
+                    + '<span class="sr-only">, status ' + NIVEIS[st.nivel].rotulo.toLowerCase() + '</span></a>';
+            }).join('');
+        }
+
+        // Recria as opções do filtro de sensor só quando os sensores da cozinha mudam.
+        function renderOpcoesSensor(c) {
+            const chave = c.sensores.map(function (s) { return s.id + ':' + s.nome; }).join('|');
+            if (el.sensor.dataset.chave === chave) return;
+            el.sensor.dataset.chave = chave;
+            el.sensor.innerHTML = '<option value="todos">Todos os sensores</option>' + c.sensores.map(function (s) {
+                return '<option value="' + s.id + '">Sensor ' + s.id + ' · ' + CozinhasStore.escapar(s.nome) + '</option>';
+            }).join('');
+            const existe = c.sensores.some(function (s) { return String(s.id) === estado.sensor; });
+            if (!existe) estado.sensor = 'todos';
+            el.sensor.value = estado.sensor;
+        }
+
+        function renderTopo(c, st) {
+            el.nome.textContent = c.nome;
+            el.selo.className = 'selo selo-' + st.nivel;
+            el.selo.textContent = NIVEIS[st.nivel].selo;
+            let maisRecente = null;
+            c.sensores.forEach(function (s) {
+                if (s.dataHora && (!maisRecente || s.dataHora > maisRecente)) maisRecente = s.dataHora;
+            });
+            const ultima = maisRecente ? 'Última leitura ' + fmtQuando(maisRecente, true) : 'Nenhuma leitura recebida ainda';
+            el.leitura.textContent = ultima + ' · ' + st.online + ' de ' + st.total + ' sensores online';
+            el.niveis.forEach(function (n) { n.classList.toggle('ativo', n.dataset.nivel === st.nivel); });
+            document.title = c.nome + ' · Dashboard de Monitoramento de GLP';
+        }
+
+        function renderSensores(c, series) {
+            el.kpis.innerHTML = c.sensores.map(function (sensor, i) {
+                const nivel = nivelDe(sensor.ppm);
+                const pico = picoNoPeriodo(series, sensor.id);
+                const valor = sensor.ppm === null ? '—' : fmtPPM(sensor.ppm);
+                return '<article class="kpi-card kpi-' + nivel + (sensorVisivel(sensor) ? '' : ' kpi-fora-filtro') + '">'
+                    + '<p class="kpi-label"><span class="cor-sensor" style="background:' + corSensor(i) + '"></span>'
+                    + 'Sensor ' + sensor.id + ' · ' + CozinhasStore.escapar(sensor.nome) + '</p>'
+                    + '<p class="kpi-valor">' + valor + ' <span>PPM agora</span></p>'
+                    + '<div class="kpi-rodape"><strong class="kpi-status">' + NIVEIS[nivel].rotulo + '</strong>'
+                    + (sensor.online ? '' : '<span class="kpi-offline">offline</span>')
+                    + '<span class="kpi-detalhe">Pico no período: ' + (pico === null ? '—' : fmtPPM(pico) + ' PPM') + '</span></div>'
+                    + '</article>';
+            }).join('');
+        }
+
+        function renderHistorico(c, series) {
+            const filtro = estado.filtroHistorico;
+            const comSegundos = dados && dados.agrupamentoSegundos < 60;
+            const eventos = eventosDa(c, series).filter(function (e) {
+                return filtro === 'todos' || e.nivel === filtro || (filtro === 'ativo' && e.ativo);
+            });
+            el.lista.innerHTML = eventos.map(function (e) {
+                return '<li class="item item-' + e.nivel + (e.ativo ? ' item-ativo' : '') + '">'
+                    + '<span class="sinal" aria-hidden="true">!</span>'
+                    + '<div class="item-texto"><strong>' + NIVEIS[e.nivel].rotulo + ' · ' + fmtPPM(e.pico) + ' PPM</strong>'
+                    + '<time datetime="' + e.momento.replace(' ', 'T') + '">Sensor ' + e.sensor.id + ' · '
+                    + CozinhasStore.escapar(e.sensor.nome) + ' · ' + fmtQuando(e.momento, comSegundos) + '</time></div>'
+                    + (e.ativo ? '<span class="selo-ativo">Ativo</span>' : '')
+                    + '</li>';
+            }).join('');
+            el.vazio.textContent = filtro === 'todos' ? 'Nenhum evento encontrado no período.' : 'Nenhum evento encontrado para este filtro.';
+            el.vazio.hidden = eventos.length !== 0;
+            el.histSub.textContent = eventos.length === 1 ? '1 evento no período' : eventos.length + ' eventos no período';
+        }
+
+        // ===== Gráfico (mesmo visual do Pedro: faixas normal / atenção / crítico) =====
+        let grafico = null;
+        let titulosPontos = [];
+        const reduzMovimento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        const pluginFaixas = {
+            id: 'faixasGlp',
+            beforeDraw: function (chart) {
+                const ctx = chart.ctx, a = chart.chartArea, y = chart.scales.y;
+                if (!a || !y) return;
+                const py = function (v) { return y.getPixelForValue(v); };
+                ctx.save();
+                ctx.beginPath(); ctx.rect(a.left, a.top, a.right - a.left, a.bottom - a.top); ctx.clip();
+                [[0, LIMITE_ATENCAO, 'rgba(91, 190, 127, 0.13)'],
+                 [LIMITE_ATENCAO, LIMITE_CRITICO, 'rgba(245, 198, 83, 0.14)'],
+                 [LIMITE_CRITICO, y.max, 'rgba(217, 45, 32, 0.09)']].forEach(function (f) {
+                    ctx.fillStyle = f[2];
+                    ctx.fillRect(a.left, py(f[1]), a.right - a.left, py(f[0]) - py(f[1]));
+                });
+                ctx.setLineDash([4, 5]); ctx.lineWidth = 1.5;
+                [[LIMITE_ATENCAO, 'rgba(49, 145, 91, 0.65)'], [LIMITE_CRITICO, 'rgba(217, 145, 0, 0.72)']].forEach(function (l) {
+                    ctx.strokeStyle = l[1];
+                    ctx.beginPath(); ctx.moveTo(a.left, py(l[0])); ctx.lineTo(a.right, py(l[0])); ctx.stroke();
+                });
+                ctx.restore();
+            }
+        };
+
+        function criarGrafico() {
+            grafico = new Chart(el.canvas, {
+                type: 'line',
+                data: { labels: [], datasets: [] },
+                plugins: [pluginFaixas],
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: reduzMovimento ? false : { duration: 250 },
+                    interaction: { intersect: false, mode: 'index' },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { usePointStyle: false, boxWidth: 24, boxHeight: 3, padding: 14, color: '#536178', font: { size: 11 } }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                title: function (itens) {
+                                    return titulosPontos[itens[0].dataIndex] || itens[0].label;
+                                },
+                                label: function (ctx) {
+                                    if (ctx.parsed.y === null) return null;
+                                    return ctx.dataset.label + ': ' + fmtPPM(ctx.parsed.y) + ' PPM · ' + NIVEIS[nivelDe(ctx.parsed.y)].rotulo;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            min: 0,
+                            max: 1400,
+                            afterBuildTicks: function (axis) {
+                                const v = [0, 300, 500, 1000];
+                                if (axis.max > 1000) v.push(axis.max);
+                                axis.ticks = v.map(function (value) { return { value: value }; });
+                            },
+                            ticks: { padding: 8, color: '#6b7a90', font: { size: 10 }, callback: function (value) { return fmtPPM(value); } },
+                            grid: {
+                                color: function (context) {
+                                    return context.tick.value === 300 || context.tick.value === 1000
+                                        ? 'rgba(15, 37, 66, 0.13)' : 'rgba(15, 37, 66, 0.055)';
+                                }
+                            },
+                            border: { display: false },
+                            title: { display: true, text: 'PPM', color: '#6b7a90', font: { size: 10 } }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 12, padding: 5, color: '#6b7a90', font: { size: 10 } },
+                            border: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderGrafico(c, series, animar) {
+            if (typeof Chart === 'undefined') {
+                el.graficoVazio.textContent = 'Não foi possível carregar a biblioteca do gráfico. Verifique a conexão e recarregue a página.';
+                el.graficoVazio.hidden = false;
+                return;
+            }
+            if (!grafico) criarGrafico();
+
+            const segundos = dados ? dados.agrupamentoSegundos : 5;
+            const variosDias = series.momentos.length > 0
+                && series.momentos[0].slice(0, 10) !== series.momentos[series.momentos.length - 1].slice(0, 10);
+            const poucosPontos = series.momentos.length <= 3;
+            const visiveis = c.sensores.filter(sensorVisivel);
+
+            let maior = 0;
+            visiveis.forEach(function (s) {
+                (series.porSensor[s.id] || []).forEach(function (v) { if (v !== null) maior = Math.max(maior, v); });
+            });
+
+            titulosPontos = series.momentos.map(function (m) { return tituloPonto(m, segundos); });
+            grafico.data.labels = series.momentos.map(function (m) { return rotuloPonto(m, segundos, variosDias); });
+            grafico.data.datasets = visiveis.map(function (sensor) {
+                const cor = corSensor(c.sensores.indexOf(sensor));
+                return {
+                    label: 'Sensor ' + sensor.id + ' · ' + sensor.nome,
+                    data: series.porSensor[sensor.id] || [],
+                    borderColor: cor,
+                    backgroundColor: cor,
+                    borderWidth: 2.5,
+                    tension: 0.25,
+                    spanGaps: true,
+                    pointRadius: poucosPontos ? 4 : 0,
+                    pointHoverRadius: 5,
+                    pointHitRadius: 12,
+                    pointBackgroundColor: cor,
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 1.5
+                };
+            });
+            grafico.options.scales.y.max = Math.max(1400, Math.ceil(maior * 1.08 / 200) * 200);
+            grafico.update(animar ? undefined : 'none');
+
+            const carregando = !dados || dadosDaCozinha !== c.id;
+            el.graficoVazio.textContent = carregando
+                ? 'Carregando leituras…'
+                : (estado.periodo === 'tempo-real'
+                    ? 'Nenhuma leitura nos últimos 3 minutos. Verifique se a API do Arduino (dat-acqu-ino) está rodando.'
+                    : 'Nenhuma leitura registrada neste período.');
+            el.graficoVazio.hidden = series.momentos.length !== 0;
+
+            el.graficoSub.textContent = c.nome + ' · ' + rotuloPeriodo() + (carregando ? '' : (NOTA_AGRUPAMENTO[segundos] || ''));
+            el.canvas.setAttribute('aria-label', 'Gráfico de linhas da concentração de GLP, ' + c.nome + ', ' + rotuloPeriodo()
+                + ', sensores: ' + visiveis.map(function (s) { return 'Sensor ' + s.id + ' · ' + s.nome; }).join(', '));
+        }
+
+        // Desenha a cozinha inteira com o que já foi carregado.
+        function renderCozinha(animar) {
+            renderAbas();
+            const c = cozinhaAtual();
+            if (!c) return;
+            const st = CozinhasStore.statusCozinha(c);
+            const series = montarSeries(c);
+            renderOpcoesSensor(c);
+            renderTopo(c, st);
+            renderSensores(c, series);
+            renderHistorico(c, series);
+            renderGrafico(c, series, animar);
+        }
+
+        // ===== Comunicação com a API =====
+        function mostrarErroConexao(erro) {
+            el.avisoConexao.textContent = 'Falha ao atualizar os dados: ' + erro.message;
+            el.avisoConexao.hidden = false;
+            console.error(erro);
+        }
+
+        async function carregarCozinhas() {
+            cozinhas = await CozinhasStore.carregarComLeituras();
+            el.avisoConexao.hidden = true;
+        }
+
+        async function carregarLeituras() {
+            const c = cozinhaAtual();
+            if (!c) return;
+            if (estado.periodo === 'personalizado' && (!estado.de || !estado.ate)) return;
+            const minhaVez = ++sequencia;
+            const resposta = await CozinhasStore.leituras(c.id, estado.periodo, estado.de, estado.ate);
+            if (minhaVez !== sequencia) return false; // filtro mudou enquanto esperava
+            dados = resposta;
+            dadosDaCozinha = c.id;
+            return true;
+        }
+
+        // Escolhe a cozinha pelo endereço (#cozinha-ID). Se não existir, abre a primeira.
+        function rotear() {
+            if (!cozinhas.length) {
+                el.nome.textContent = 'Nenhuma cozinha monitorada';
+                el.leitura.textContent = 'Adicione uma cozinha em Configurações ou na Visão geral.';
+                el.selo.className = 'selo';
+                el.selo.textContent = '';
+                renderAbas();
+                return false;
+            }
+            const m = /^#cozinha-(\d+)$/.exec(location.hash);
+            const pedido = m ? Number(m[1]) : null;
+            const existe = cozinhas.some(function (c) { return c.id === pedido; });
+            const id = existe ? pedido : CozinhasStore.ordenar(cozinhas)[0].id;
+            if (!existe) history.replaceState(null, '', '#cozinha-' + id);
+            const mudou = id !== estado.cozinha;
+            estado.cozinha = id;
+            if (mudou) {
+                estado.sensor = 'todos';
+                el.sensor.dataset.chave = '';
+            }
+            return mudou;
+        }
+
+        // Ciclo de atualização: cozinhas a cada 2 s; leituras a cada 2 s no tempo real e a cada 16 s nos demais períodos.
+        async function atualizar() {
+            ciclo++;
+            try {
+                await carregarCozinhas();
+                const mudou = rotear();
+                const precisaLeituras = mudou || dadosDaCozinha !== estado.cozinha
+                    || estado.periodo === 'tempo-real' || ciclo % CICLOS_PERIODO_LONGO === 0;
+                if (precisaLeituras) await carregarLeituras();
+                renderCozinha(mudou);
+            } catch (erro) {
+                mostrarErroConexao(erro);
+            }
+        }
+
+        // Recarrega as leituras na hora (troca de filtro ou de cozinha).
+        async function recarregarLeituras() {
+            const c = cozinhaAtual();
+            if (!c) return;
+            dados = null;
+            renderCozinha(false);
+            try {
+                const aplicou = await carregarLeituras();
+                if (aplicou !== false) renderCozinha(true);
+            } catch (erro) {
+                mostrarErroConexao(erro);
+            }
+        }
+
+        // ===== Filtros =====
+        function mostrarAvisoFiltro(texto) {
+            el.filtroAviso.textContent = texto || '';
+            el.filtroAviso.hidden = !texto;
+        }
+
+        el.periodo.addEventListener('change', function () {
+            const personalizado = el.periodo.value === 'personalizado';
+            el.campoDe.hidden = !personalizado;
+            el.campoAte.hidden = !personalizado;
+            el.aplicar.hidden = !personalizado;
+            mostrarAvisoFiltro('');
+            if (personalizado) {
+                // Sugere os últimos 7 dias; o período só muda ao clicar em "Aplicar".
+                const hoje = (dados && dados.hoje) || new Date().toISOString().slice(0, 10);
+                const partesHoje = hoje.split('-').map(Number);
+                const inicio = new Date(Date.UTC(partesHoje[0], partesHoje[1] - 1, partesHoje[2] - 6)).toISOString().slice(0, 10);
+                el.de.max = hoje; el.ate.max = hoje;
+                if (!el.de.value) el.de.value = inicio;
+                if (!el.ate.value) el.ate.value = hoje;
+                el.de.focus();
+                return;
+            }
+            estado.periodo = el.periodo.value;
+            recarregarLeituras();
+        });
+
+        el.aplicar.addEventListener('click', function () {
+            const de = el.de.value, ate = el.ate.value;
+            const hoje = (dados && dados.hoje) || '9999-12-31';
+            if (!de || !ate) { mostrarAvisoFiltro('Escolha a data inicial e a data final.'); return; }
+            if (de > ate) { mostrarAvisoFiltro('A data inicial deve ser anterior ou igual à data final.'); return; }
+            if (de > hoje) { mostrarAvisoFiltro('A data inicial não pode estar no futuro.'); return; }
+            mostrarAvisoFiltro('');
+            estado.periodo = 'personalizado';
+            estado.de = de;
+            estado.ate = ate;
+            recarregarLeituras();
+        });
+
+        el.sensor.addEventListener('change', function () {
+            estado.sensor = el.sensor.value;
+            renderCozinha(true); // não precisa buscar de novo: as leituras de todos os sensores já estão carregadas
+        });
+
+        // Filtro do histórico (mesmo comportamento do menu da v1)
+        el.btnHistorico.addEventListener('click', function () {
+            const vaiAbrir = el.menuHistorico.hidden;
+            el.menuHistorico.hidden = !vaiAbrir;
+            el.btnHistorico.setAttribute('aria-expanded', String(vaiAbrir));
+        });
+
+        el.opcoesHistorico.forEach(function (opcao) {
+            opcao.addEventListener('click', function () {
+                estado.filtroHistorico = opcao.dataset.filtro;
+                el.opcoesHistorico.forEach(function (item) { item.classList.toggle('selecionado', item === opcao); });
+                el.menuHistorico.hidden = true;
+                el.btnHistorico.setAttribute('aria-expanded', 'false');
+                el.btnHistorico.classList.toggle('filtro-aplicado', estado.filtroHistorico !== 'todos');
+                const c = cozinhaAtual();
+                if (c) renderHistorico(c, montarSeries(c));
+            });
+        });
+
+        document.addEventListener('click', function (evento) {
+            if (!el.btnHistorico.parentNode.contains(evento.target)) {
+                el.menuHistorico.hidden = true;
+                el.btnHistorico.setAttribute('aria-expanded', 'false');
+            }
+        });
+
+        document.addEventListener('keydown', function (evento) {
+            if (evento.key === 'Escape') {
+                el.menuHistorico.hidden = true;
+                el.btnHistorico.setAttribute('aria-expanded', 'false');
+            }
+        });
+
+        // Troca de cozinha pela barra lateral
+        window.addEventListener('hashchange', function () {
+            if (rotear()) recarregarLeituras();
+        });
+
+        atualizar();
+        setInterval(atualizar, INTERVALO_ATUALIZACAO);
+    })();
+    </script>
+</body>
+</html>

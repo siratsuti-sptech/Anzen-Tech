@@ -1,0 +1,19 @@
+{
+  "name": "arduino-api",
+  "version": "2.1.0",
+  "description": "API que simula as leituras do Arduino (sem porta serial) e grava no banco do AnzenTech.",
+  "main": "main.js",
+  "scripts": {
+    "start": "node main.js"
+  },
+  "author": "SPTECH_2022 by MariseMiranda",
+  "contributors": [
+    "Eduardo Verri",
+    "Matheus Matos"
+  ],
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.17.3",
+    "mysql2": "^2.3.3"
+  }
+}
