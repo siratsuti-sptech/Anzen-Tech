@@ -146,8 +146,8 @@
         'use strict';
 
         // ===== Configuração =====
-        const INTERVALO_ATUALIZACAO = 2000;      // ms: cozinhas/sensores e período "tempo real"
-        const CICLOS_PERIODO_LONGO = 8;          // demais períodos: a cada 8 ciclos (16 s)
+        const INTERVALO_ATUALIZACAO = 500;       // ms: cozinhas/sensores e período "tempo real" (meio segundo, o ritmo do Arduino)
+        const CICLOS_PERIODO_LONGO = 30;         // demais períodos: a cada 30 ciclos (15 s)
         const LIMITE_ATENCAO = CozinhasStore.LIMITE_ATENCAO;
         const LIMITE_CRITICO = CozinhasStore.LIMITE_CRITICO;
         const NIVEIS = CozinhasStore.NIVEIS;
@@ -163,6 +163,7 @@
             '30d': 'Últimos 30 dias'
         };
         const NOTA_AGRUPAMENTO = {
+            1: ' · máximo a cada segundo',
             5: ' · máximo a cada 5 segundos',
             60: ' · máximo por minuto',
             3600: ' · máximo por hora',
@@ -183,6 +184,7 @@
         let dadosDaCozinha = null;   // cozinha a que "dados" se refere
         let sequencia = 0;           // descarta respostas antigas quando o filtro muda
         let ciclo = 0;
+        let atualizando = false;     // evita começar uma consulta antes da anterior terminar
 
         // ===== Formatação =====
         const fmtPPM = function (n) { return Math.round(Number(n)).toLocaleString('pt-BR'); };
@@ -212,7 +214,7 @@
         function tituloPonto(momento, segundos) {
             const p = partes(momento);
             const data = p.d + '/' + p.me + '/' + p.a;
-            if (segundos < 60) return data + ', ' + p.h + ':' + p.mi + ':' + p.s + ' (máximo em ' + segundos + ' s)';
+            if (segundos < 60) return data + ', ' + p.h + ':' + p.mi + ':' + p.s + (segundos > 1 ? ' (máximo em ' + segundos + ' s)' : '');
             if (segundos === 60) return data + ', ' + p.h + ':' + p.mi;
             if (segundos < 86400) {
                 const fimHora = String(Number(p.h) + segundos / 3600 - 1).padStart(2, '0');
@@ -495,7 +497,7 @@
             }
             if (!grafico) criarGrafico();
 
-            const segundos = dados ? dados.agrupamentoSegundos : 5;
+            const segundos = dados ? dados.agrupamentoSegundos : 1;
             const variosDias = series.momentos.length > 0
                 && series.momentos[0].slice(0, 10) !== series.momentos[series.momentos.length - 1].slice(0, 10);
             const poucosPontos = series.momentos.length <= 3;
@@ -604,8 +606,10 @@
             return mudou;
         }
 
-        // Ciclo de atualização: cozinhas a cada 2 s; leituras a cada 2 s no tempo real e a cada 16 s nos demais períodos.
+        // Ciclo de atualização: cozinhas a cada 0,5 s; leituras a cada 0,5 s no tempo real e a cada 15 s nos demais períodos.
         async function atualizar() {
+            if (atualizando) return;
+            atualizando = true;
             ciclo++;
             try {
                 await carregarCozinhas();
@@ -616,6 +620,8 @@
                 renderCozinha(mudou);
             } catch (erro) {
                 mostrarErroConexao(erro);
+            } finally {
+                atualizando = false;
             }
         }
 

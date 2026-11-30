@@ -33,7 +33,7 @@ function buscarUltimasLeituras(req, res) {
 // então "hoje" e "ontem" seguem o relógio da VM onde o banco está.
 // "segundos" = tamanho de cada ponto do gráfico (o maior ppm de cada intervalo).
 var PERIODOS = {
-    "tempo-real": { condicao: "l.dataHora >= NOW() - INTERVAL 3 MINUTE", segundos: 5 },
+    "tempo-real": { condicao: "l.dataHora >= NOW() - INTERVAL 3 MINUTE", segundos: 1 },
     "24h":        { condicao: "l.dataHora >= NOW() - INTERVAL 24 HOUR", segundos: 60 },
     "hoje":       { condicao: "l.dataHora >= CURDATE()", segundos: 60 },
     "ontem":      { condicao: "l.dataHora >= CURDATE() - INTERVAL 1 DAY AND l.dataHora < CURDATE()", segundos: 60 },

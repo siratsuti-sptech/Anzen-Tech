@@ -28,7 +28,7 @@ Cópia do projeto Anzen-Tech com a dashboard nova (ReajusteDaDashboard/DashPedro
 
 ## Filtros
 
-- **Período:** Tempo real (últimos 3 min, ponto a cada 5 s), Últimas 24 h, Hoje, Ontem (por minuto), 7 dias (por hora),
+- **Período:** Tempo real (últimos 3 min, ponto a cada segundo), Últimas 24 h, Hoje, Ontem (por minuto), 7 dias (por hora),
   30 dias (a cada 4 h) e Personalizado (De/Até + Aplicar). Cada ponto do gráfico é o MAIOR ppm daquele intervalo.
 - **Sensor:** mostra só um sensor no gráfico e no histórico.
 - **Histórico:** todos, só críticos, só atenção, só ativos.
@@ -37,7 +37,7 @@ Cópia do projeto Anzen-Tech com a dashboard nova (ReajusteDaDashboard/DashPedro
 
 | Arquivo | Mudança |
 |---|---|
-| `public/dashboard/dashboard.html` | Visão geral: lista das cozinhas, pesquisa e "Adicionar cozinha" (atualiza a cada 2 s) |
+| `public/dashboard/dashboard.html` | Visão geral: lista das cozinhas, pesquisa e "Adicionar cozinha" (atualiza a cada 0,5 s) |
 | `public/dashboard/cozinhas.html` | Painel da cozinha: filtros, KPIs por sensor, gráfico, histórico com filtro e medidas |
 | `public/dashboard/configuracoes.html` | Adicionar, renomear e remover cozinhas |
 | `public/js/cozinhas-store.js` | Store do Pedro + sensores de cada cozinha + chamadas à API |

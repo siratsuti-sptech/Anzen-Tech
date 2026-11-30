@@ -66,11 +66,12 @@
     (function () {
         'use strict';
 
-        const INTERVALO_ATUALIZACAO = 2000; // ms entre as consultas à API
+        const INTERVALO_ATUALIZACAO = 500; // ms entre as consultas à API (meio segundo, o mesmo ritmo do Arduino)
 
         const NIVEIS = CozinhasStore.NIVEIS;
         let cozinhas = [];
         let carregou = false;
+        let atualizando = false; // evita começar uma consulta antes da anterior terminar
 
         const fmtPPM = function (n) { return Math.round(Number(n)).toLocaleString('pt-BR'); };
 
@@ -136,6 +137,8 @@
 
         // Busca as cozinhas no banco e redesenha a tela.
         async function atualizar() {
+            if (atualizando) return;
+            atualizando = true;
             try {
                 cozinhas = await CozinhasStore.carregarComLeituras();
                 carregou = true;
@@ -146,6 +149,8 @@
                 avisoConexao.textContent = 'Não foi possível carregar as cozinhas: ' + erro.message;
                 avisoConexao.hidden = false;
                 console.error(erro);
+            } finally {
+                atualizando = false;
             }
         }
 
