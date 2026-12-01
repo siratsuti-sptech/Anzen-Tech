@@ -164,7 +164,7 @@
             const botao = formAdicionar.querySelector('button');
             botao.disabled = true;
             try {
-                if (!CozinhasStore.adicionar(campoNova.value)) throw new Error('Informe um nome válido para a cozinha.');
+                await CozinhasStore.adicionar(campoNova.value);
                 campoNova.value = '';
                 avisoAdd.hidden = true;
                 await atualizar();

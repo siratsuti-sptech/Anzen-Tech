@@ -35,9 +35,10 @@ async function autenticar(req, res) {
         }
 
         return res.status(200).json({
-            id: usuario.id,
+            id: usuario.idUsuario,
             email: usuario.email,
             nome: usuario.nome,
+            estabelecimentoId: usuario.estabelecimentoId,
             aquarios: aquarios || []
         });
     } catch (erro) {

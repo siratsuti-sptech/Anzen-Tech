@@ -219,6 +219,34 @@ INSERT INTO sensor VALUES (DEFAULT, 'MQ-2', 'Central de Cilindros GLP - Junto ao
 	(DEFAULT, 'MQ-2', 'Área Técnica de Manutenção - Shaft de Tubulações de Gás', '2026-01-15', 1, '2026-06-30', 10);
     
     
+/*
+CRIANDO A TABELA cozinha
+
+ESSA TABELA É RESPONSÁVEL POR ARMAZENAR AS COZINHAS CADASTRADAS NA DASHBOARD
+
+idCozinha -> Chave Primária da tabela cozinha
+nome -> Nome da cozinha (ex.: Cozinha 1, Cozinha de Apoio)
+dataCadastro -> Data em que a cozinha foi cadastrada na dashboard
+fkEstabelecimento -> Chave Estrangeira que liga a tabela cozinha à tabela estabelecimento
+*/
+CREATE TABLE cozinha(
+	idCozinha INT PRIMARY KEY AUTO_INCREMENT,
+    nome VARCHAR(45) NOT NULL,
+    dataCadastro DATETIME DEFAULT CURRENT_TIMESTAMP,
+    fkEstabelecimento INT NOT NULL,
+    FOREIGN KEY (fkEstabelecimento)
+		REFERENCES estabelecimento (idEstabelecimento)
+);
+
+
+-- INSERÇÃO DOS DADOS NA TABELA cozinha
+INSERT INTO cozinha (nome, fkEstabelecimento) VALUES
+	('Cozinha 1', 1),
+	('Cozinha 2', 1),
+	('Cozinha 3', 1),
+	('Cozinha 4', 1);
+
+
 -- SELECTS COM JOIN
 SELECT s.idSensor, s.localSensor,
 CASE 
@@ -291,6 +319,14 @@ INSERT INTO estabelecimento VALUES (DEFAULT, 'A Casa da Esfiha', 'Alimentação/
 
 -- INSERINDO OS DADOS NA TABELA sensor
 INSERT INTO sensor VALUES (DEFAULT, 'MQ-2', 'Central de Cilindros GLP - Junto ao Piso', '2026-03-15', 1,'2026-08-10', 1), (DEFAULT, 'MQ-2', 'Cozinha Principal/Atrás do Fogão Industrial', '2026-03-15', 0, '2026-09-13', 2), (DEFAULT, 'MQ-2', 'Cozinha Principal/Próximo ao Forno de Lastro', '2026-02-20', 0, '2026-08-14', 3), (DEFAULT, 'MQ-2', 'Próximo à Tubulação Primária de Gás/Entrada da Cozinha', '2026-04-16', 1, NULL, 4), (DEFAULT, 'MQ-2', 'Cozinha de Apoio/Confeitaria - Base do Fogão', '2026-01-02', 1, '2026-07-22', 5), (DEFAULT, 'MQ-2', 'Área de Fritadeiras a Gás - Canto Inferior da Parede', '2026-02-11', 1, '2026-10-10', 6), (DEFAULT, 'MQ-2', 'Abrigo de Medidores de Gás - Base Interna', '2026-05-18', 1, NULL, 7), (DEFAULT, 'MQ-2', 'Próximo à Válvula de Bloqueio Geral de Gás', '2026-02-09', 0, '2026-09-15', 8), (DEFAULT, 'MQ-2', 'Salão - Próximo à Coleta de Aquecedores a Gás', '2026-05-10', 1, NULL, 9), (DEFAULT, 'MQ-2', 'Área Técnica de Manutenção - Shaft de Tubulações de Gás', '2026-01-15', 1, '2026-06-30', 10);
+
+
+-- CRIANDO A TABELA cozinha
+CREATE TABLE cozinha(idCozinha INT PRIMARY KEY AUTO_INCREMENT, nome VARCHAR(45) NOT NULL, dataCadastro DATETIME DEFAULT CURRENT_TIMESTAMP, fkEstabelecimento INT NOT NULL, FOREIGN KEY (fkEstabelecimento) REFERENCES estabelecimento (idEstabelecimento));
+
+
+-- INSERINDO OS DADOS NA TABELA cozinha
+INSERT INTO cozinha (nome, fkEstabelecimento) VALUES ('Cozinha 1', 1), ('Cozinha 2', 1), ('Cozinha 3', 1), ('Cozinha 4', 1);
 
 
 -- SELECTS COM JOIN

@@ -1,20 +1,19 @@
-// CozinhasStore: a mesma ideia da versão do Pedro (cozinhas salvas no localStorage do navegador:
-// listar, adicionar, renomear, remover, escapar), sem nenhuma alteração no banco de dados.
+// CozinhasStore: as cozinhas agora ficam no BANCO, na tabela cozinha (idCozinha, nome, fkEstabelecimento),
+// ligadas ao estabelecimento do usuário logado (sessionStorage.ID_ESTABELECIMENTO, gravado no login).
+// Listar, adicionar, renomear e remover usam a rota /cozinhas da API.
 //
-// O que é SIMULADO: o agrupamento dos sensores em cozinhas. Cada cozinha guarda quais sensores
-// (idSensor da tabela sensor) pertencem a ela.
-// O que é REAL: os sensores (tabela sensor) e as leituras (tabela leituraSensor), lidos pela API
-// com SELECT. O sensor 1 é o sensor do Arduino; os sensores 2 a 10 recebem leituras simuladas
-// pela dat-acqu-ino a partir do sensor 1.
+// O que continua SIMULADO: quais sensores pertencem a cada cozinha (a tabela sensor não foi alterada).
+// A divisão é calculada aqui, sempre do mesmo jeito: as cozinhas 1 a 4 usam a tabela PADRAO abaixo
+// e cada cozinha nova recebe os 2 sensores que estão em menos cozinhas.
+// O que é REAL: os sensores (tabela sensor) e as leituras (tabela leituraSensor). O sensor 1 é o do Arduino;
+// os sensores 2 a 10 recebem leituras simuladas pela dat-acqu-ino a partir do sensor 1.
 (function (global) {
     'use strict';
-
-    const CHAVE = 'anzentech-cozinhas-v2';
 
     // Sensores que existem no banco (INSERT INTO sensor do script: ids 1 a 10)
     const SENSORES_DO_BANCO = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
-    // Cozinhas iniciais: cada uma com no mínimo 2 sensores
+    // Sensores das cozinhas iniciais (idCozinha 1 a 4 do INSERT da tabela cozinha): cada uma com no mínimo 2
     const PADRAO = [
         { id: 1, nome: 'Cozinha 1', sensores: [1, 2, 3] },
         { id: 2, nome: 'Cozinha 2', sensores: [4, 5] },
@@ -35,50 +34,34 @@
     };
     const PESO = { 'sem-dados': -1, normal: 0, atencao: 1, critico: 2 };
 
-    // ===== Cozinhas no localStorage (como na versão do Pedro) =====
-    function copiaPadrao() {
-        return PADRAO.map(function (c) { return { id: c.id, nome: c.nome, sensores: c.sensores.slice() }; });
+    // ===== Cozinhas no banco (tabela cozinha) =====
+    let cache = []; // última lista vinda do banco: [{ id, nome, sensores: [idSensor, ...] }]
+
+    function idEstabelecimento() {
+        const id = Number(global.sessionStorage.getItem('ID_ESTABELECIMENTO'));
+        if (!Number.isInteger(id) || id < 1) {
+            throw new Error('Não foi possível identificar o estabelecimento do usuário. Saia e faça login de novo.');
+        }
+        return id;
     }
 
-    function normalizar(dados) {
-        if (!Array.isArray(dados)) return copiaPadrao();
-        const vistos = {};
+    function copia(c) { return { id: c.id, nome: c.nome, sensores: c.sensores.slice() }; }
+
+    // Distribui os sensores (simulado), sempre na ordem do idCozinha para dar o mesmo resultado em toda tela.
+    function distribuirSensores(linhas) {
         const lista = [];
-        dados.forEach(function (item) {
-            if (!item) return;
-            const id = Number(item.id);
-            const nome = typeof item.nome === 'string' ? item.nome.trim() : '';
-            const sensores = Array.isArray(item.sensores)
-                ? item.sensores.map(Number).filter(function (s) { return SENSORES_DO_BANCO.indexOf(s) !== -1; })
-                : [];
-            if (!Number.isInteger(id) || id < 1 || vistos[id] || !nome || sensores.length < 2) return;
-            vistos[id] = true;
-            lista.push({ id: id, nome: nome, sensores: sensores });
+        linhas.slice().sort(function (a, b) { return a.id - b.id; }).forEach(function (c) {
+            const padrao = PADRAO.filter(function (p) { return p.id === c.id; })[0];
+            const sensores = padrao ? padrao.sensores.slice() : sensoresParaNovaCozinha(lista);
+            lista.push({ id: c.id, nome: c.nome, sensores: sensores });
         });
-        return lista.length ? lista : copiaPadrao();
+        return lista;
     }
 
-    function carregar() {
-        try {
-            const bruto = global.localStorage.getItem(CHAVE);
-            if (bruto === null) return copiaPadrao();
-            return normalizar(JSON.parse(bruto));
-        } catch (erro) {
-            return copiaPadrao();
-        }
-    }
-
-    function salvar(lista) {
-        try {
-            global.localStorage.setItem(CHAVE, JSON.stringify(lista));
-            return true;
-        } catch (erro) {
-            return false;
-        }
-    }
-
-    function proximoId(lista) {
-        return lista.reduce(function (maior, c) { return Math.max(maior, c.id); }, 0) + 1;
+    async function carregarLista() {
+        const linhas = await requisitar('/cozinhas/listar/' + idEstabelecimento());
+        cache = distribuirSensores(linhas.map(function (l) { return { id: Number(l.idCozinha), nome: l.nome }; }));
+        return cache.map(copia);
     }
 
     // Cozinha nova recebe 2 sensores do banco: os que estão em menos cozinhas (simulado).
@@ -89,9 +72,14 @@
         return SENSORES_DO_BANCO.slice().sort(function (a, b) { return uso[a] - uso[b] || a - b; }).slice(0, 2).sort(function (a, b) { return a - b; });
     }
 
-    // ===== Comunicação com a API (somente leitura) =====
-    async function requisitar(url) {
-        const resposta = await fetch(url);
+    // ===== Comunicação com a API =====
+    async function requisitar(url, metodo, corpo) {
+        const opcoes = { method: metodo || 'GET', headers: {} };
+        if (corpo) {
+            opcoes.headers['Content-Type'] = 'application/json';
+            opcoes.body = JSON.stringify(corpo);
+        }
+        const resposta = await fetch(url, opcoes);
         if (!resposta.ok) {
             let mensagem = 'Erro ' + resposta.status + ' ao falar com o servidor.';
             try {
@@ -142,17 +130,21 @@
         statusCozinha: statusCozinha,
         ordenar: ordenar,
 
-        // Cozinhas salvas no navegador: [{ id, nome, sensores: [idSensor, ...] }]
-        listar: carregar,
+        // Busca as cozinhas no banco: Promise de [{ id, nome, sensores: [idSensor, ...] }]
+        carregarLista: carregarLista,
+
+        // Última lista buscada no banco (sem nova requisição)
+        listar: function () { return cache.map(copia); },
 
         buscar: function (id) {
-            return carregar().filter(function (c) { return c.id === Number(id); })[0] || null;
+            const c = cache.filter(function (item) { return item.id === Number(id); })[0];
+            return c ? copia(c) : null;
         },
 
         // Cozinhas com os dados atuais de cada sensor, vindos do banco:
         // [{ id, nome, sensores: [{ id, nome, ppm, situacao, dataHora, segundosDesdeLeitura, online }] }]
         carregarComLeituras: async function () {
-            const cozinhas = carregar();
+            const cozinhas = await carregarLista();
             const ids = [];
             cozinhas.forEach(function (c) { c.sensores.forEach(function (s) { if (ids.indexOf(s) === -1) ids.push(s); }); });
             const atuais = await requisitar('/leituras/atuais?sensores=' + ids.join(','));
@@ -192,31 +184,35 @@
             return requisitar('/leituras/periodo?' + parametros.toString());
         },
 
-        adicionar: function (nome) {
+        // Cadastra no banco. Resolve com a cozinha criada { id, nome, sensores }.
+        adicionar: async function (nome) {
             const texto = String(nome || '').trim();
-            if (!texto) return null;
-            const lista = carregar();
-            const cozinha = { id: proximoId(lista), nome: texto, sensores: sensoresParaNovaCozinha(lista) };
-            lista.push(cozinha);
-            return salvar(lista) ? cozinha : null;
-        },
-
-        renomear: function (id, nome) {
-            const texto = String(nome || '').trim();
-            if (!texto) return false;
-            const lista = carregar();
-            let encontrada = false;
-            lista.forEach(function (c) {
-                if (c.id === Number(id)) { c.nome = texto; encontrada = true; }
+            if (!texto) throw new Error('Informe um nome válido para a cozinha.');
+            const criada = await requisitar('/cozinhas/adicionar', 'POST', {
+                nomeServer: texto,
+                idEstabelecimentoServer: idEstabelecimento()
             });
-            return encontrada ? salvar(lista) : false;
+            await carregarLista();
+            return this.buscar(criada.idCozinha);
         },
 
-        remover: function (id) {
-            const lista = carregar();
-            const restante = lista.filter(function (c) { return c.id !== Number(id); });
-            if (!restante.length || restante.length === lista.length) return false;
-            return salvar(restante);
+        renomear: async function (id, nome) {
+            const texto = String(nome || '').trim();
+            if (!texto) throw new Error('Informe um nome válido para a cozinha.');
+            await requisitar('/cozinhas/renomear/' + Number(id), 'PUT', {
+                nomeServer: texto,
+                idEstabelecimentoServer: idEstabelecimento()
+            });
+            await carregarLista();
+            return true;
+        },
+
+        remover: async function (id) {
+            await requisitar('/cozinhas/remover/' + Number(id), 'DELETE', {
+                idEstabelecimentoServer: idEstabelecimento()
+            });
+            await carregarLista();
+            return true;
         },
 
         escapar: function (texto) {

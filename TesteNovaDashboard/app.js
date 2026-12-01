@@ -22,6 +22,7 @@ var medidasRouter = require("./src/routes/medidas");
 var leiturasRouter = require("./src/routes/leituras");
 var aquariosRouter = require("./src/routes/aquarios");
 var empresasRouter = require("./src/routes/empresas");
+var cozinhasRouter = require("./src/routes/cozinhas");
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
@@ -36,6 +37,7 @@ app.use("/medidas", medidasRouter);
 app.use("/leituras", leiturasRouter);
 app.use("/aquarios", aquariosRouter);
 app.use("/empresas", empresasRouter);
+app.use("/cozinhas", cozinhasRouter);
 
 app.listen(PORTA_APP, function () {
     console.log(`

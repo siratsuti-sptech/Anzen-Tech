@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AnzenTech | Início (teste)</title>
+    <link rel="icon" href="./assets/icon/favicon2.ico">
+    <style>
+        :root { --azul: #0f2542; --verde: #22d36b; --borda: #e3e8ef; --texto-secundario: #6b7a90; }
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; font-family: Arial, Helvetica, sans-serif; color: var(--azul); background: #f3f5f8; }
+        a { color: inherit; text-decoration: none; }
+        header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px clamp(22px, 3.5vw, 52px); background: #fff; border-bottom: 1px solid var(--borda); }
+        .marca { display: inline-flex; align-items: center; gap: 9px; font-size: 19px; font-weight: 700; }
+        .marca img { width: 27px; height: 27px; object-fit: contain; }
+        .marca span span { color: var(--verde); }
+        nav { display: flex; gap: 22px; font-size: 13px; color: #536178; }
+        nav a:hover { color: var(--azul); }
+        main { max-width: 640px; margin: 0 auto; padding: 56px 24px; }
+        h1 { margin: 0 0 10px; font-size: 26px; }
+        p { margin: 0 0 22px; color: var(--texto-secundario); font-size: 14px; line-height: 1.5; }
+        .botao { display: inline-block; padding: 11px 20px; border-radius: 8px; background: var(--verde); font-size: 14px; font-weight: 700; }
+        .botao:hover { background: #19bf5d; }
+        a:focus-visible { outline: 2px solid #1a8f4c; outline-offset: 2px; }
+    </style>
+</head>
+<body>
+    <header>
+        <a class="marca" href="./index.html" aria-label="AnzenTech - Início">
+            <img src="./assets/icon/安.png" alt="">
+            <span>Anzen<span>Tech</span></span>
+        </a>
+        <nav aria-label="Navegação principal">
+            <a href="./index.html">Início</a>
+            <a href="./dashboard/dashboard.html">Dashboard</a>
+            <a href="./simulador.html">Simulador</a>
+            <a href="./login.html">Entrar</a>
+        </nav>
+    </header>
+    <main>
+        <h1>Página inicial (teste)</h1>
+        <p>Esta página existe só para os links da dashboard funcionarem durante o teste. No projeto real, vale a <code>index.html</code> da Anzen-Tech.</p>
+        <a class="botao" href="./login.html">Entrar para ver a dashboard</a>
+    </main>
+</body>
+</html>

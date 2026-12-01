@@ -3,12 +3,12 @@ var router = express.Router();
 
 var cozinhaController = require("../controllers/cozinhaController");
 
-// GET /cozinhas/listar/:idEstabelecimento  -> cozinhas da empresa do usuário, com sensores e última leitura
+// GET /cozinhas/listar/:idEstabelecimento  -> cozinhas do estabelecimento do usuário
 router.get("/listar/:idEstabelecimento", function (req, res) {
     cozinhaController.listar(req, res);
 });
 
-// POST /cozinhas/adicionar  -> cria a cozinha (estabelecimento) com 2 sensores
+// POST /cozinhas/adicionar  -> cadastra a cozinha na tabela cozinha
 router.post("/adicionar", function (req, res) {
     cozinhaController.adicionar(req, res);
 });
@@ -18,8 +18,8 @@ router.put("/renomear/:idCozinha", function (req, res) {
     cozinhaController.renomear(req, res);
 });
 
-// PUT /cozinhas/remover/:idCozinha  -> desativa os sensores da cozinha (remove do monitoramento)
-router.put("/remover/:idCozinha", function (req, res) {
+// DELETE /cozinhas/remover/:idCozinha
+router.delete("/remover/:idCozinha", function (req, res) {
     cozinhaController.remover(req, res);
 });
 
