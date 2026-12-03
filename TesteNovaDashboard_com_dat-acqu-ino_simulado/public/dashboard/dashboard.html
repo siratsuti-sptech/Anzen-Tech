@@ -8,7 +8,7 @@
     <script src="../js/sessao.js"></script>
     <script src="../js/cozinhas-store.js"></script>
 </head>
-<body class="dashboard-page" onload="validarSessao()">
+<body class="dashboard-page page-visao-geral" onload="validarSessao()">
     <div class="janela com-sidebar">
         <div class="layout-lateral">
             <aside class="sidebar" aria-label="Navegação principal">
@@ -56,6 +56,24 @@
                         <p class="aviso-conexao" id="aviso-conexao" role="alert" hidden></p>
                         <ul class="cozinhas-lista" id="cozinhas-lista"></ul>
                         <p class="lista-vazio" id="lista-vazio" hidden>Nenhuma cozinha encontrada para a pesquisa.</p>
+
+                        <section class="medidas-secao" aria-labelledby="medidas-titulo">
+                            <h2 class="medidas-titulo" id="medidas-titulo">Medidas a serem tomadas</h2>
+                            <div class="medidas">
+                                <article class="nivel nivel-normal">
+                                    <h3>Normal <span class="faixa">Até 300 PPM</span></h3>
+                                    <p>Sem ação. Rotina normal.</p>
+                                </article>
+                                <article class="nivel nivel-atencao">
+                                    <h3>Atenção <span class="faixa">301 a 999 PPM</span></h3>
+                                    <p>Ventile e verifique mangueira e regulador.</p>
+                                </article>
+                                <article class="nivel nivel-critico">
+                                    <h3>Crítico <span class="faixa">1.000 PPM ou mais</span></h3>
+                                    <p>Feche o registro · Ventile · Evacue · <strong>Ligue 193</strong></p>
+                                </article>
+                            </div>
+                        </section>
                     </section>
                 </main>
             </div>
@@ -119,7 +137,6 @@
                     + '<h2>' + nome + '</h2>'
                     + '<span class="selo selo-' + st.nivel + '">' + nv.selo + '</span>'
                     + '</div>'
-                    + '<p class="cz-acao">' + nv.acao + '</p>'
                     + '<div class="cz-card-leitura">' + leitura + '</div>'
                     + '<div class="cz-card-rodape">'
                     + '<span class="cz-sensores-online">' + st.online + ' de ' + st.total + ' sensores online</span>'
