@@ -22,7 +22,8 @@ CREATE TABLE empresa(
     nomeFantasia VARCHAR(90),
     cnpjMatriz CHAR(14),
     telefoneContato VARCHAR(20),
-    emailContato VARCHAR(90)
+    emailContato VARCHAR(90),
+    codigoEmpresa VARCHAR(50)
 );
 
 -- estabelecimento: PK composta (idEstabelecimento, fkEndereco, fkEmpresa)
@@ -105,6 +106,18 @@ INSERT INTO empresa VALUES
     (DEFAULT, 'Divina Corte Alimentos LTDA', 'LeLui Bar e Cozinha', '31119575000151', '(11)2251-1531', NULL),
     (DEFAULT, 'Mocoto Restaurante e Cachacaria LTDA', 'Mocoto Bar e Restaurante', '46179149000180', '(11)2951-3056', NULL);
 
+INSERT INTO empresa (codigoEmpresa) VALUES
+	('CODIGO_A Casa da Esfiha'),
+	('CODIGO_Capim Santo'),
+	('CODIGO_Benedita 2'),
+	('CODIGO_Fat Buddha'),
+	('CODIGO_Complexo Gastronômico Vila Anália'),
+	('CODIGO_Rancho Nordestino'),
+	('CODIGO_Terra Mar'),
+	('CODIGO_Comida de Porteco'),
+	('CODIGO_LeLui Bar e Cozinha'),
+	('CODIGO_Mocoto Bar e Restaurante');
+ 
 -- ordem das colunas: idEstabelecimento, fkEndereco, fkEmpresa, nome, segmento, cnpjFilial
 INSERT INTO estabelecimento VALUES
 	(DEFAULT, 1, 1, 'A Casa da Esfiha', 'Alimentação/Fast Food e Culinária Árabe', '52845530000134'),
