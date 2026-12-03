@@ -159,8 +159,103 @@ function buscarLeiturasPorPeriodo(req, res) {
     });
 }
 
+// ===== Histórico de eventos =====
+// Evento = minutos SEGUIDOS em que um sensor passou de 300 ppm. Vale o pico (maior ppm) desses minutos.
+// Um minuto sem leitura acima de 300 encerra o evento.
+var LIMITE_EVENTO = 300;
+
+// 'AAAA-MM-DD HH:MM:SS' -> minutos desde 1970 (só para comparar minutos vizinhos; o fuso não importa).
+function minutoDe(momento) {
+    var p = momento.split(/[- :]/).map(Number);
+    return Date.UTC(p[0], p[1] - 1, p[2], p[3], p[4]) / 60000;
+}
+
+// Junta os minutos (já ordenados por sensor e momento) em eventos.
+function montarEventos(minutos) {
+    var eventos = [];
+    var atual = null;
+    minutos.forEach(function (linha) {
+        var ppm = Number(linha.ppm); // DECIMAL chega como texto
+        var minuto = minutoDe(linha.momento);
+        if (atual && atual.fkSensor === linha.fkSensor && minuto === atual.ultimoMinuto + 1) {
+            atual.fim = linha.momento;
+            atual.ultimoMinuto = minuto;
+            if (ppm > atual.pico) {
+                atual.pico = ppm;
+                atual.momentoPico = linha.momento;
+            }
+            return;
+        }
+        atual = {
+            fkSensor: linha.fkSensor,
+            inicio: linha.momento,
+            fim: linha.momento,
+            pico: ppm,
+            momentoPico: linha.momento,
+            ultimoMinuto: minuto
+        };
+        eventos.push(atual);
+    });
+    eventos.forEach(function (evento) { delete evento.ultimoMinuto; });
+    // Mais recente primeiro
+    eventos.sort(function (a, b) {
+        return a.momentoPico < b.momentoPico ? 1 : (a.momentoPico > b.momentoPico ? -1 : 0);
+    });
+    return eventos;
+}
+
+// GET /leituras/eventos?sensores=1,2,3&de=AAAA-MM-DD&ate=AAAA-MM-DD
+// "de" e "ate" são opcionais (sem eles = todo o histórico). O dia "ate" entra inteiro.
+function buscarEventos(req, res) {
+
+    var ids = lerSensores(req.query.sensores);
+    if (ids === null) {
+        return res.status(400).send("Informe os sensores no formato sensores=1,2,3");
+    }
+
+    var de = req.query.de || "";
+    var ate = req.query.ate || "";
+    if ((de && lerDataIso(de) === null) || (ate && lerDataIso(ate) === null)) {
+        return res.status(400).send("Informe as datas no formato AAAA-MM-DD.");
+    }
+    if (de && ate && de > ate) {
+        return res.status(400).send("A data inicial deve ser anterior ou igual à data final.");
+    }
+
+    var condicoes = ["1 = 1"];
+    var parametros = [];
+    if (de) {
+        condicoes.push("l.dataHora >= ?");
+        parametros.push(de);
+    }
+    if (ate) {
+        condicoes.push("l.dataHora < DATE(?) + INTERVAL 1 DAY");
+        parametros.push(ate);
+    }
+
+    Promise.all([
+        leituraModel.buscarMinutosAcimaDoLimite(ids, LIMITE_EVENTO, condicoes.join(" AND "), parametros),
+        leituraModel.buscarAgoraDoBanco()
+    ]).then(function (resultados) {
+        var relogio = resultados[1][0] || {};
+        res.status(200).json({
+            de: de,
+            ate: ate,
+            agora: relogio.agora,
+            hoje: relogio.hoje,
+            ontem: relogio.ontem,
+            eventos: montarEventos(resultados[0])
+        });
+    }).catch(function (erro) {
+        console.log(erro);
+        console.log("Houve um erro ao buscar o histórico de eventos.", erro.sqlMessage);
+        res.status(500).json(erro.sqlMessage);
+    });
+}
+
 module.exports = {
     buscarUltimasLeituras,
     buscarLeiturasAtuais,
-    buscarLeiturasPorPeriodo
+    buscarLeiturasPorPeriodo,
+    buscarEventos
 };

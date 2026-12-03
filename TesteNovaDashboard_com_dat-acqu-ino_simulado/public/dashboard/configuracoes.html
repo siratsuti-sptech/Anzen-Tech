@@ -143,8 +143,10 @@
 
         formAdicionar.addEventListener('submit', async function (evento) {
             evento.preventDefault();
-            const nova = CozinhasStore.adicionar(campoNovo.value);
-            if (!nova) { mostrarAviso('Informe um nome válido para a cozinha.', false); return; }
+            let nova;
+            try {
+                nova = await CozinhasStore.adicionar(campoNovo.value);
+            } catch (erro) { mostrarAviso(erro.message, false); return; }
             campoNovo.value = '';
             await carregar();
             mostrarAviso('Cozinha adicionada com os sensores ' + nova.sensores.join(' e ') + '.', true);
@@ -156,7 +158,9 @@
             const item = evento.target.closest('.config-item');
             const id = Number(item.dataset.id);
             const nome = evento.target.querySelector('input').value;
-            if (!CozinhasStore.renomear(id, nome)) { mostrarAviso('Informe um nome válido para a cozinha.', false); return; }
+            try {
+                await CozinhasStore.renomear(id, nome);
+            } catch (erro) { mostrarAviso(erro.message, false); return; }
             await carregar();
             mostrarAviso('Nome da cozinha atualizado.', true);
         });
@@ -171,7 +175,9 @@
                 return;
             }
             if (!window.confirm('Remover esta cozinha do monitoramento?')) return;
-            if (!CozinhasStore.remover(id)) { mostrarAviso('Não foi possível remover a cozinha.', false); return; }
+            try {
+                await CozinhasStore.remover(id);
+            } catch (erro) { mostrarAviso('Não foi possível remover a cozinha: ' + erro.message, false); return; }
             await carregar();
             mostrarAviso('Cozinha removida do monitoramento.', true);
         });

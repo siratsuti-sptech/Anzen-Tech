@@ -96,25 +96,78 @@
                                 <div class="historico-cabecalho">
                                     <div>
                                         <h2 id="historico-titulo">Histórico de eventos</h2>
-                                        <p class="card-subtitulo" id="historico-subtitulo">Eventos no período selecionado</p>
+                                        <p class="card-subtitulo">Filtre por período e tipo de evento</p>
                                     </div>
 
+                                    <!-- Filtro do histórico: período (atalhos ou datas) + tipo. Independe do período do gráfico. -->
                                     <div class="filtro-wrap">
                                         <button class="btn-filtro" id="btn-filtro-historico" type="button"
-                                                aria-expanded="false" aria-controls="menu-filtro-historico">
-                                            <span aria-hidden="true">☷</span> Filtrar
+                                                aria-expanded="false" aria-controls="painel-filtro">
+                                            <span class="ico-filtro" aria-hidden="true">☷</span> Filtrar
+                                            <span class="filtro-contagem" id="filtro-contagem" hidden></span>
                                         </button>
-                                        <div class="menu-filtro" id="menu-filtro-historico" role="group" aria-label="Filtrar eventos" hidden>
-                                            <button type="button" class="opcao-filtro selecionado" data-filtro="todos">Todos os eventos</button>
-                                            <button type="button" class="opcao-filtro" data-filtro="critico">Somente críticos</button>
-                                            <button type="button" class="opcao-filtro" data-filtro="atencao">Somente atenção</button>
-                                            <button type="button" class="opcao-filtro" data-filtro="ativo">Somente ativos</button>
+
+                                        <div class="painel-filtro" id="painel-filtro" role="group" aria-label="Filtros do histórico" hidden>
+                                            <form id="form-filtro" novalidate>
+                                                <fieldset class="filtro-bloco">
+                                                    <legend>Período</legend>
+                                                    <p class="filtro-ajuda">Escolha um atalho ou informe as datas.</p>
+
+                                                    <div class="atalhos-periodo" id="atalhos-periodo">
+                                                        <button type="button" class="atalho" data-periodo="hoje" aria-pressed="false">Hoje</button>
+                                                        <button type="button" class="atalho" data-periodo="7" aria-pressed="false">Últimos 7 dias</button>
+                                                        <button type="button" class="atalho" data-periodo="30" aria-pressed="false">Últimos 30 dias</button>
+                                                        <button type="button" class="atalho" data-periodo="90" aria-pressed="false">Últimos 90 dias</button>
+                                                        <button type="button" class="atalho" data-periodo="tudo" aria-pressed="true">Todo o período</button>
+                                                    </div>
+
+                                                    <div class="campos-data">
+                                                        <label class="campo-data-hist" for="hist-inicio">
+                                                            <span>Data inicial</span>
+                                                            <input type="date" id="hist-inicio">
+                                                        </label>
+                                                        <label class="campo-data-hist" for="hist-fim">
+                                                            <span>Data final</span>
+                                                            <input type="date" id="hist-fim">
+                                                        </label>
+                                                    </div>
+                                                    <p class="filtro-erro" id="filtro-erro" role="alert" hidden></p>
+                                                </fieldset>
+
+                                                <fieldset class="filtro-bloco">
+                                                    <legend>Tipo de evento</legend>
+                                                    <div class="tipos">
+                                                        <label class="opcao-tipo"><input type="radio" name="tipo" value="todos" checked><span>Todos os eventos</span></label>
+                                                        <label class="opcao-tipo"><input type="radio" name="tipo" value="critico"><span>Somente críticos</span></label>
+                                                        <label class="opcao-tipo"><input type="radio" name="tipo" value="atencao"><span>Somente atenção</span></label>
+                                                        <label class="opcao-tipo"><input type="radio" name="tipo" value="ativo"><span>Somente ativos</span></label>
+                                                    </div>
+                                                </fieldset>
+
+                                                <div class="filtro-acoes">
+                                                    <button type="button" class="btn-limpar" id="btn-limpar">Limpar filtros</button>
+                                                    <button type="submit" class="btn-aplicar">Aplicar</button>
+                                                </div>
+                                            </form>
                                         </div>
                                     </div>
                                 </div>
 
-                                <ul class="historico" id="lista-historico"></ul>
-                                <p class="historico-vazio" id="historico-vazio" hidden>Nenhum evento encontrado no período.</p>
+                                <div class="resumo-filtro" aria-live="polite">
+                                    <p class="resumo-texto" id="resumo-texto"></p>
+                                    <ul class="chips" id="chips-filtro" aria-label="Filtros aplicados"></ul>
+                                </div>
+
+                                <div class="historico-corpo">
+                                    <div class="historico-rolagem" id="historico-rolagem">
+                                        <ul class="historico" id="lista-historico"></ul>
+                                        <button type="button" class="btn-mais" id="btn-mais" hidden></button>
+                                        <div class="historico-vazio" id="historico-vazio" hidden>
+                                            <p id="historico-vazio-texto">Nenhum evento encontrado para estes filtros.</p>
+                                            <button type="button" class="btn-limpar" id="btn-vazio-limpar">Limpar filtros</button>
+                                        </div>
+                                    </div>
+                                </div>
                             </section>
                         </div>
 
@@ -148,6 +201,8 @@
         // ===== Configuração =====
         const INTERVALO_ATUALIZACAO = 500;       // ms: cozinhas/sensores e período "tempo real" (meio segundo, o ritmo do Arduino)
         const CICLOS_PERIODO_LONGO = 30;         // demais períodos: a cada 30 ciclos (15 s)
+        const CICLOS_HISTORICO = 4;              // histórico de eventos: a cada 4 ciclos (2 s), se o período dele inclui hoje
+        const TAMANHO_PAGINA = 10;               // eventos mostrados por vez no histórico ("Mostrar mais")
         const LIMITE_ATENCAO = CozinhasStore.LIMITE_ATENCAO;
         const LIMITE_CRITICO = CozinhasStore.LIMITE_CRITICO;
         const NIVEIS = CozinhasStore.NIVEIS;
@@ -177,7 +232,8 @@
             periodo: 'tempo-real',
             de: '', ate: '',
             sensor: 'todos',          // 'todos' ou o idSensor (texto)
-            filtroHistorico: 'todos'
+            // Filtro do histórico (aplicado). Datas em AAAA-MM-DD; vazias = sem limite.
+            hist: { inicio: '', fim: '', tipo: 'todos' }
         };
         let cozinhas = [];
         let dados = null;            // última resposta de /leituras/cozinha
@@ -185,6 +241,14 @@
         let sequencia = 0;           // descarta respostas antigas quando o filtro muda
         let ciclo = 0;
         let atualizando = false;     // evita começar uma consulta antes da anterior terminar
+
+        // Histórico de eventos (consulta própria, com o período do filtro do histórico)
+        let historico = null;        // última resposta de /leituras/eventos + "chave" do filtro a que se refere
+        let historicoPedido = null;  // chave da última consulta enviada
+        let seqHistorico = 0;        // descarta respostas antigas
+        let consultasHistorico = 0;  // consultas em andamento
+        let exibidos = TAMANHO_PAGINA;
+        let assinaturaHistorico = ''; // evita redesenhar a lista quando nada mudou
 
         // ===== Formatação =====
         const fmtPPM = function (n) { return Math.round(Number(n)).toLocaleString('pt-BR'); };
@@ -266,39 +330,83 @@
             return valores.length ? Math.max.apply(null, valores) : null;
         }
 
-        // Evento = sequência de pontos acima de 300 PPM em um sensor; vale o pico da sequência.
-        // "Ativo" = a sequência chega ao último ponto do sensor e a leitura atual ainda está acima de 300.
-        function eventosDa(c, series) {
-            const periodoAtual = estado.periodo !== 'ontem'
-                && (estado.periodo !== 'personalizado' || !dados || estado.ate >= dados.hoje);
-            const lista = [];
-            c.sensores.forEach(function (sensor) {
-                if (!sensorVisivel(sensor)) return;
-                const serie = series.porSensor[sensor.id] || [];
-                let ultimo = -1;
-                serie.forEach(function (v, i) { if (v !== null) ultimo = i; });
-                let i = 0;
-                while (i < serie.length) {
-                    if (serie[i] !== null && serie[i] > LIMITE_ATENCAO) {
-                        let j = i, pico = serie[i], ip = i;
-                        while (j + 1 < serie.length && (serie[j + 1] === null || serie[j + 1] > LIMITE_ATENCAO)) {
-                            j++;
-                            if (serie[j] !== null && serie[j] > pico) { pico = serie[j]; ip = j; }
-                        }
-                        while (j > i && serie[j] === null) j--;
-                        lista.push({
-                            sensor: sensor,
-                            pico: pico,
-                            momento: series.momentos[ip],
-                            nivel: nivelDe(pico),
-                            ativo: periodoAtual && j === ultimo && sensor.ppm !== null && sensor.ppm > LIMITE_ATENCAO
-                        });
-                        i = j + 1;
-                    } else { i++; }
-                }
+        // ===== Histórico de eventos =====
+        // Os eventos vêm prontos da API (/leituras/eventos): minutos seguidos acima de 300 PPM em um sensor,
+        // com o pico. "Ativo" é decidido aqui, a cada atualização (0,5 s): o evento chegou até o minuto atual
+        // e a leitura atual do sensor ainda está acima de 300.
+        const ROTULO_TIPO = { critico: 'Críticos', atencao: 'Atenção', ativo: 'Ativos' };
+
+        function doisDigitos(n) { return String(n).padStart(2, '0'); }
+        function valorData(d) { return d.getFullYear() + '-' + doisDigitos(d.getMonth() + 1) + '-' + doisDigitos(d.getDate()); }
+        // Soma dias a uma data AAAA-MM-DD (sem depender do fuso do navegador).
+        function somarDiasIso(iso, n) {
+            const p = iso.split('-').map(Number);
+            return new Date(Date.UTC(p[0], p[1] - 1, p[2] + n)).toISOString().slice(0, 10);
+        }
+        // 'AAAA-MM-DD HH:MM:SS' -> número do minuto (para comparar minutos vizinhos)
+        function minutoDe(m) {
+            const p = partes(m);
+            return Date.UTC(+p.a, +p.me - 1, +p.d, +p.h, +p.mi) / 60000;
+        }
+        // "Hoje" segundo o relógio do banco (VM); sem resposta ainda, usa o do navegador.
+        function hojeAtual() {
+            return (historico && historico.hoje) || (dados && dados.hoje) || valorData(new Date());
+        }
+        function chaveHistorico() { return estado.cozinha + '|' + estado.hist.inicio + '|' + estado.hist.fim; }
+        function historicoIncluiHoje() { return !estado.hist.fim || estado.hist.fim >= hojeAtual(); }
+
+        function fmtQuandoHist(momento) {
+            const p = partes(momento);
+            const hora = p.h + ':' + p.mi;
+            if (historico && p.dia === historico.hoje) return 'Hoje, ' + hora;
+            if (historico && p.dia === historico.ontem) return 'Ontem, ' + hora;
+            return p.d + '/' + p.me + '/' + p.a + ', ' + hora;
+        }
+
+        function tituloMes(momento) {
+            const p = partes(momento);
+            const texto = new Date(+p.a, +p.me - 1, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+            return texto.charAt(0).toUpperCase() + texto.slice(1);
+        }
+
+        function descricaoPeriodoHist() {
+            const h = estado.hist;
+            if (h.inicio && h.fim) {
+                return h.inicio === h.fim ? 'Em ' + fmtDiaIso(h.inicio) : 'De ' + fmtDiaIso(h.inicio) + ' até ' + fmtDiaIso(h.fim);
+            }
+            if (h.inicio) return 'A partir de ' + fmtDiaIso(h.inicio);
+            if (h.fim) return 'Até ' + fmtDiaIso(h.fim);
+            return '';
+        }
+
+        // Eventos da cozinha no período do histórico (sensor do filtro de cima já aplicado), com nível e "ativo".
+        function eventosDoHistorico(c) {
+            if (!historico || historico.chave !== chaveHistorico()) return null; // ainda carregando
+            const porId = {};
+            c.sensores.forEach(function (s) { porId[s.id] = s; });
+            const minutoAgora = historico.agora ? minutoDe(historico.agora) : Infinity;
+            return historico.eventos.filter(function (e) {
+                return porId[e.fkSensor] && sensorVisivel(porId[e.fkSensor]);
+            }).map(function (e) {
+                const sensor = porId[e.fkSensor];
+                return {
+                    id: e.fkSensor + '|' + e.inicio,
+                    sensor: sensor,
+                    pico: e.pico,
+                    momento: e.momentoPico,
+                    nivel: nivelDe(e.pico),
+                    ativo: minutoDe(e.fim) >= minutoAgora - 1 && sensor.ppm !== null && sensor.ppm > LIMITE_ATENCAO
+                };
             });
-            lista.sort(function (a, b) { return a.momento < b.momento ? 1 : (a.momento > b.momento ? -1 : 0); });
-            return lista;
+        }
+
+        function filtrarPorTipo(eventos) {
+            const tipo = estado.hist.tipo;
+            return eventos.filter(function (e) {
+                if (tipo === 'ativo') return e.ativo;
+                if (tipo === 'critico' || tipo === 'atencao') return e.nivel === tipo;
+                return true;
+            });
         }
 
         // ===== Elementos =====
@@ -321,12 +429,25 @@
             graficoSub: document.getElementById('grafico-subtitulo'),
             canvas: document.getElementById('myChart'),
             graficoVazio: document.getElementById('grafico-vazio'),
-            lista: document.getElementById('lista-historico'),
-            vazio: document.getElementById('historico-vazio'),
-            histSub: document.getElementById('historico-subtitulo'),
+            // histórico e o filtro dele
+            filtroWrap: document.querySelector('.card-historico .filtro-wrap'),
             btnHistorico: document.getElementById('btn-filtro-historico'),
-            menuHistorico: document.getElementById('menu-filtro-historico'),
-            opcoesHistorico: document.querySelectorAll('#menu-filtro-historico .opcao-filtro')
+            contagem: document.getElementById('filtro-contagem'),
+            painel: document.getElementById('painel-filtro'),
+            form: document.getElementById('form-filtro'),
+            histInicio: document.getElementById('hist-inicio'),
+            histFim: document.getElementById('hist-fim'),
+            erro: document.getElementById('filtro-erro'),
+            atalhos: document.querySelectorAll('#atalhos-periodo .atalho'),
+            limpar: document.getElementById('btn-limpar'),
+            resumo: document.getElementById('resumo-texto'),
+            chips: document.getElementById('chips-filtro'),
+            rolagem: document.getElementById('historico-rolagem'),
+            lista: document.getElementById('lista-historico'),
+            mais: document.getElementById('btn-mais'),
+            vazio: document.getElementById('historico-vazio'),
+            vazioTexto: document.getElementById('historico-vazio-texto'),
+            vazioLimpar: document.getElementById('btn-vazio-limpar')
         };
 
         // ===== Renderização =====
@@ -384,24 +505,85 @@
             }).join('');
         }
 
-        function renderHistorico(c, series) {
-            const filtro = estado.filtroHistorico;
-            const comSegundos = dados && dados.agrupamentoSegundos < 60;
-            const eventos = eventosDa(c, series).filter(function (e) {
-                return filtro === 'todos' || e.nivel === filtro || (filtro === 'ativo' && e.ativo);
-            });
-            el.lista.innerHTML = eventos.map(function (e) {
-                return '<li class="item item-' + e.nivel + (e.ativo ? ' item-ativo' : '') + '">'
-                    + '<span class="sinal" aria-hidden="true">!</span>'
-                    + '<div class="item-texto"><strong>' + NIVEIS[e.nivel].rotulo + ' · ' + fmtPPM(e.pico) + ' PPM</strong>'
-                    + '<time datetime="' + e.momento.replace(' ', 'T') + '">Sensor ' + e.sensor.id + ' · '
-                    + CozinhasStore.escapar(e.sensor.nome) + ' · ' + fmtQuando(e.momento, comSegundos) + '</time></div>'
-                    + (e.ativo ? '<span class="selo-ativo">Ativo</span>' : '')
-                    + '</li>';
-            }).join('');
-            el.vazio.textContent = filtro === 'todos' ? 'Nenhum evento encontrado no período.' : 'Nenhum evento encontrado para este filtro.';
-            el.vazio.hidden = eventos.length !== 0;
-            el.histSub.textContent = eventos.length === 1 ? '1 evento no período' : eventos.length + ' eventos no período';
+        function itemHistorico(e) {
+            return '<li class="item item-' + e.nivel + (e.ativo ? ' item-ativo' : '') + '">'
+                + '<span class="sinal" aria-hidden="true">!</span>'
+                + '<div class="item-texto"><strong>' + NIVEIS[e.nivel].rotulo + ' · ' + fmtPPM(e.pico) + ' PPM</strong>'
+                + '<time datetime="' + e.momento.replace(' ', 'T') + '">Sensor ' + e.sensor.id + ' · '
+                + CozinhasStore.escapar(e.sensor.nome) + ' · ' + fmtQuandoHist(e.momento) + '</time></div>'
+                + (e.ativo ? '<span class="selo-ativo">Ativo</span>' : '')
+                + '</li>';
+        }
+
+        function chipHistorico(texto, qual) {
+            return '<li class="chip"><span>' + CozinhasStore.escapar(texto) + '</span>'
+                + '<button type="button" data-remover="' + qual + '" aria-label="Remover filtro: ' + CozinhasStore.escapar(texto) + '">×</button></li>';
+        }
+
+        // Desenha o histórico. Roda a cada atualização (0,5 s), mas só mexe na tela quando algo mudou,
+        // e mantém a rolagem e os eventos já abertos com "Mostrar mais".
+        // reiniciar = o usuário mudou o filtro: volta para o topo e para a primeira página.
+        function renderHistorico(c, reiniciar) {
+            const base = eventosDoHistorico(c);
+            const carregando = base === null;
+            const resultado = carregando ? [] : filtrarPorTipo(base);
+            const periodo = descricaoPeriodoHist();
+            const tipoAtivo = estado.hist.tipo !== 'todos';
+
+            if (reiniciar) {
+                exibidos = TAMANHO_PAGINA;
+                el.rolagem.scrollTop = 0;
+            }
+            const ate = Math.min(exibidos, resultado.length);
+
+            const assinatura = [chaveHistorico(), estado.hist.tipo, estado.sensor, carregando, historico && historico.hoje, ate,
+                resultado.length, carregando ? '' : base.length].join('|') + '#'
+                + resultado.slice(0, ate).map(function (e) { return e.id + ':' + e.pico + ':' + e.momento + ':' + (e.ativo ? 1 : 0); }).join(',');
+            if (!reiniciar && assinatura === assinaturaHistorico) return;
+            assinaturaHistorico = assinatura;
+
+            // Lista com cabeçalho por mês
+            const rolagem = el.rolagem.scrollTop;
+            let mesAtual = '';
+            let html = '';
+            for (let i = 0; i < ate; i++) {
+                const e = resultado[i];
+                const mes = e.momento.slice(0, 7);
+                if (mes !== mesAtual) {
+                    mesAtual = mes;
+                    html += '<li class="grupo-mes"><h3>' + tituloMes(e.momento) + '</h3></li>';
+                }
+                html += itemHistorico(e);
+            }
+            el.lista.innerHTML = html;
+            if (!reiniciar) el.rolagem.scrollTop = rolagem;
+
+            const restantes = resultado.length - ate;
+            el.mais.hidden = restantes <= 0;
+            if (restantes > 0) el.mais.textContent = 'Mostrar mais (' + restantes + (restantes === 1 ? ' restante)' : ' restantes)');
+
+            // Nenhum evento
+            const algumFiltro = Boolean(periodo) || tipoAtivo;
+            el.vazio.hidden = carregando || resultado.length !== 0;
+            el.vazioTexto.textContent = algumFiltro ? 'Nenhum evento encontrado para estes filtros.' : 'Nenhum evento registrado ainda.';
+            el.vazioLimpar.hidden = !algumFiltro;
+
+            // Resumo: quantos eventos + filtros aplicados (chips) + contador no botão
+            if (carregando) {
+                el.resumo.textContent = 'Carregando eventos…';
+            } else {
+                const n = resultado.length;
+                el.resumo.textContent = n + (n === 1 ? ' evento' : ' eventos')
+                    + (tipoAtivo ? ' de ' + base.length : '')
+                    + (periodo ? ' no período' : ' no histórico')
+                    + (estado.sensor !== 'todos' ? ' · só Sensor ' + estado.sensor : '');
+            }
+            el.chips.innerHTML = (periodo ? chipHistorico(periodo, 'periodo') : '')
+                + (tipoAtivo ? chipHistorico(ROTULO_TIPO[estado.hist.tipo], 'tipo') : '');
+            const quantos = (periodo ? 1 : 0) + (tipoAtivo ? 1 : 0);
+            el.contagem.hidden = quantos === 0;
+            el.contagem.textContent = quantos;
+            el.btnHistorico.classList.toggle('filtro-aplicado', quantos > 0);
         }
 
         // ===== Gráfico (mesmo visual do Pedro: faixas normal / atenção / crítico) =====
@@ -554,7 +736,7 @@
             renderOpcoesSensor(c);
             renderTopo(c, st);
             renderSensores(c, series);
-            renderHistorico(c, series);
+            renderHistorico(c, false);
             renderGrafico(c, series, animar);
         }
 
@@ -580,6 +762,36 @@
             dados = resposta;
             dadosDaCozinha = c.id;
             return true;
+        }
+
+        // Busca o histórico de eventos do período do filtro do histórico. Não trava o ciclo de 0,5 s:
+        // quando a resposta chega, só o histórico é redesenhado.
+        function pedirHistorico() {
+            const c = cozinhaAtual();
+            if (!c) return;
+            const chave = chaveHistorico();
+            const minhaVez = ++seqHistorico;
+            historicoPedido = chave;
+            consultasHistorico++;
+            CozinhasStore.eventos(c.id, estado.hist.inicio, estado.hist.fim).then(function (resposta) {
+                if (minhaVez !== seqHistorico) return; // o filtro ou a cozinha mudou enquanto esperava
+                resposta.chave = chave;
+                historico = resposta;
+                const atual = cozinhaAtual();
+                if (atual) renderHistorico(atual, false);
+            }).catch(function (erro) {
+                if (minhaVez === seqHistorico) historicoPedido = null; // tenta de novo no próximo ciclo
+                mostrarErroConexao(erro);
+            }).finally(function () {
+                consultasHistorico--;
+            });
+        }
+
+        // Pede o histórico quando o filtro/cozinha mudou, ou a cada 2 s se o período dele inclui hoje
+        // (é assim que eventos novos aparecem enquanto as leituras chegam).
+        function talvezPedirHistorico() {
+            if (historicoPedido !== chaveHistorico()) pedirHistorico();
+            else if (consultasHistorico === 0 && historicoIncluiHoje() && ciclo % CICLOS_HISTORICO === 0) pedirHistorico();
         }
 
         // Escolhe a cozinha pelo endereço (#cozinha-ID). Se não existir, abre a primeira.
@@ -614,6 +826,7 @@
             try {
                 await carregarCozinhas();
                 const mudou = rotear();
+                talvezPedirHistorico();
                 const precisaLeituras = mudou || dadosDaCozinha !== estado.cozinha
                     || estado.periodo === 'tempo-real' || ciclo % CICLOS_PERIODO_LONGO === 0;
                 if (precisaLeituras) await carregarLeituras();
@@ -684,42 +897,145 @@
             renderCozinha(true); // não precisa buscar de novo: as leituras de todos os sensores já estão carregadas
         });
 
-        // Filtro do histórico (mesmo comportamento do menu da v1)
+        // ===== Filtro do histórico (período + tipo) =====
+        // Aplica um novo filtro: se o período mudou, busca o histórico na hora; o tipo só refiltra o que já veio.
+        function aplicarFiltroHistorico(novo) {
+            const periodoMudou = novo.inicio !== estado.hist.inicio || novo.fim !== estado.hist.fim;
+            estado.hist = novo;
+            if (periodoMudou) pedirHistorico();
+            const c = cozinhaAtual();
+            if (c) renderHistorico(c, true);
+        }
+
+        function intervaloDoAtalho(chave) {
+            const hoje = hojeAtual();
+            if (chave === 'tudo') return ['', ''];
+            if (chave === 'hoje') return [hoje, hoje];
+            return [somarDiasIso(hoje, -(Number(chave) - 1)), hoje];
+        }
+
+        // Destaca o atalho que corresponde às datas que estão nos campos.
+        function marcarAtalho() {
+            el.atalhos.forEach(function (botao) {
+                const intervalo = intervaloDoAtalho(botao.dataset.periodo);
+                const igual = intervalo[0] === el.histInicio.value && intervalo[1] === el.histFim.value;
+                botao.setAttribute('aria-pressed', String(igual));
+            });
+        }
+
+        function mostrarErroFiltro(mensagem) {
+            el.erro.textContent = mensagem;
+            el.erro.hidden = !mensagem;
+        }
+
+        // Deixa o formulário igual ao filtro aplicado (descarta o que não foi aplicado).
+        function preencherFormulario() {
+            const hoje = hojeAtual();
+            el.histInicio.max = hoje;
+            el.histFim.max = hoje;
+            el.histInicio.value = estado.hist.inicio;
+            el.histFim.value = estado.hist.fim;
+            el.form.elements.tipo.value = estado.hist.tipo;
+            mostrarErroFiltro('');
+            marcarAtalho();
+        }
+
+        function abrirPainel() {
+            preencherFormulario();
+            el.painel.hidden = false;
+            el.btnHistorico.setAttribute('aria-expanded', 'true');
+            el.atalhos[0].focus();
+        }
+
+        function fecharPainel(devolverFoco) {
+            if (el.painel.hidden) return;
+            el.painel.hidden = true;
+            el.btnHistorico.setAttribute('aria-expanded', 'false');
+            if (devolverFoco) el.btnHistorico.focus();
+        }
+
+        function validarFiltro() {
+            const inicio = el.histInicio.value;
+            const fim = el.histFim.value;
+            const hoje = hojeAtual();
+            if (inicio && fim && inicio > fim) return 'A data inicial não pode ser depois da data final.';
+            if ((inicio && inicio > hoje) || (fim && fim > hoje)) return 'Escolha datas até hoje.';
+            return '';
+        }
+
+        function limparFiltrosHistorico() {
+            fecharPainel(true);
+            aplicarFiltroHistorico({ inicio: '', fim: '', tipo: 'todos' });
+        }
+
         el.btnHistorico.addEventListener('click', function () {
-            const vaiAbrir = el.menuHistorico.hidden;
-            el.menuHistorico.hidden = !vaiAbrir;
-            el.btnHistorico.setAttribute('aria-expanded', String(vaiAbrir));
+            if (el.painel.hidden) abrirPainel(); else fecharPainel(false);
         });
 
-        el.opcoesHistorico.forEach(function (opcao) {
-            opcao.addEventListener('click', function () {
-                estado.filtroHistorico = opcao.dataset.filtro;
-                el.opcoesHistorico.forEach(function (item) { item.classList.toggle('selecionado', item === opcao); });
-                el.menuHistorico.hidden = true;
-                el.btnHistorico.setAttribute('aria-expanded', 'false');
-                el.btnHistorico.classList.toggle('filtro-aplicado', estado.filtroHistorico !== 'todos');
-                const c = cozinhaAtual();
-                if (c) renderHistorico(c, montarSeries(c));
+        el.atalhos.forEach(function (botao) {
+            botao.addEventListener('click', function () {
+                const intervalo = intervaloDoAtalho(botao.dataset.periodo);
+                el.histInicio.value = intervalo[0];
+                el.histFim.value = intervalo[1];
+                mostrarErroFiltro('');
+                marcarAtalho();
             });
         });
 
-        document.addEventListener('click', function (evento) {
-            if (!el.btnHistorico.parentNode.contains(evento.target)) {
-                el.menuHistorico.hidden = true;
-                el.btnHistorico.setAttribute('aria-expanded', 'false');
+        [el.histInicio, el.histFim].forEach(function (campo) {
+            campo.addEventListener('input', function () {
+                mostrarErroFiltro('');
+                marcarAtalho();
+            });
+        });
+
+        el.form.addEventListener('submit', function (evento) {
+            evento.preventDefault();
+            const mensagem = validarFiltro();
+            if (mensagem) {
+                mostrarErroFiltro(mensagem);
+                return;
             }
+            fecharPainel(true);
+            aplicarFiltroHistorico({ inicio: el.histInicio.value, fim: el.histFim.value, tipo: el.form.elements.tipo.value });
+        });
+
+        el.limpar.addEventListener('click', limparFiltrosHistorico);
+        el.vazioLimpar.addEventListener('click', limparFiltrosHistorico);
+
+        // Remover um filtro pelo "×" do chip
+        el.chips.addEventListener('click', function (evento) {
+            const botao = evento.target.closest('button[data-remover]');
+            if (!botao) return;
+            const novo = { inicio: estado.hist.inicio, fim: estado.hist.fim, tipo: estado.hist.tipo };
+            if (botao.dataset.remover === 'periodo') { novo.inicio = ''; novo.fim = ''; }
+            else novo.tipo = 'todos';
+            aplicarFiltroHistorico(novo);
+            el.btnHistorico.focus(); // o chip some ao redesenhar
+        });
+
+        el.mais.addEventListener('click', function () {
+            exibidos += TAMANHO_PAGINA;
+            const c = cozinhaAtual();
+            if (c) renderHistorico(c, false);
+        });
+
+        document.addEventListener('click', function (evento) {
+            if (!el.filtroWrap.contains(evento.target)) fecharPainel(false);
         });
 
         document.addEventListener('keydown', function (evento) {
-            if (evento.key === 'Escape') {
-                el.menuHistorico.hidden = true;
-                el.btnHistorico.setAttribute('aria-expanded', 'false');
-            }
+            if (evento.key === 'Escape') fecharPainel(true);
         });
 
         // Troca de cozinha pela barra lateral
         window.addEventListener('hashchange', function () {
-            if (rotear()) recarregarLeituras();
+            if (rotear()) {
+                exibidos = TAMANHO_PAGINA;
+                el.rolagem.scrollTop = 0;
+                pedirHistorico();
+                recarregarLeituras();
+            }
         });
 
         atualizar();
