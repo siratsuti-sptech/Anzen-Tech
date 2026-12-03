@@ -184,6 +184,17 @@
             return requisitar('/leituras/periodo?' + parametros.toString());
         },
 
+        // Histórico de eventos dos sensores de uma cozinha ("de"/"ate" em AAAA-MM-DD, opcionais):
+        // { de, ate, agora, hoje, ontem, eventos: [{ fkSensor, inicio, fim, pico, momentoPico }] } (mais recente primeiro)
+        eventos: function (idCozinha, de, ate) {
+            const cozinha = this.buscar(idCozinha);
+            if (!cozinha) return Promise.reject(new Error('Cozinha não encontrada.'));
+            const parametros = new URLSearchParams({ sensores: cozinha.sensores.join(',') });
+            if (de) parametros.set('de', de);
+            if (ate) parametros.set('ate', ate);
+            return requisitar('/leituras/eventos?' + parametros.toString());
+        },
+
         // Cadastra no banco. Resolve com a cozinha criada { id, nome, sensores }.
         adicionar: async function (nome) {
             const texto = String(nome || '').trim();

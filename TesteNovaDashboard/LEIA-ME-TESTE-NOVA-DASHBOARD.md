@@ -35,14 +35,22 @@ Cópia do projeto Anzen-Tech com a dashboard nova (ReajusteDaDashboard/DashPedro
 - **Período:** Tempo real (últimos 3 min, ponto a cada segundo), Últimas 24 h, Hoje, Ontem (por minuto), 7 dias (por hora),
   30 dias (a cada 4 h) e Personalizado (De/Até + Aplicar). Cada ponto do gráfico é o MAIOR ppm daquele intervalo.
 - **Sensor:** mostra só um sensor no gráfico e no histórico.
-- **Histórico:** todos, só críticos, só atenção, só ativos.
+- **Histórico de eventos** (botão Filtrar do card, filtro novo do `TesteNovoFiltro`): tem **período próprio**, independente do gráfico.
+  - Período: atalhos (Hoje, 7, 30, 90 dias, Todo o período) ou data inicial/final. O dia final entra inteiro; datas futuras e período invertido são recusados.
+  - Tipo: todos, só críticos, só atenção, só ativos (combina com o período).
+  - Abaixo do título: quantos eventos foram encontrados e chips dos filtros (removíveis no ×). O botão mostra quantos filtros estão ativos.
+  - A lista rola dentro do card, com cabeçalho por mês e "Mostrar mais" (10 por vez).
+  - **Ao vivo:** se o período inclui hoje, o histórico é consultado de novo a cada 2 s (eventos novos aparecem e o pico de um evento em andamento sobe).
+    O selo "Ativo" é recalculado a cada 0,5 s com a leitura atual do sensor. A rolagem, o "Mostrar mais" e o painel aberto não são perdidos.
+    Período só no passado é consultado uma vez.
+  - Evento = minutos seguidos em que o sensor passou de 300 PPM (vale o maior ppm). Vem pronto da rota `/leituras/eventos`.
 
 ## Arquivos alterados (só nesta cópia)
 
 | Arquivo | Mudança |
 |---|---|
 | `public/dashboard/dashboard.html` | Visão geral: lista das cozinhas, pesquisa e "Adicionar cozinha" (atualiza a cada 0,5 s) |
-| `public/dashboard/cozinhas.html` | Painel da cozinha: filtros, KPIs por sensor, gráfico, histórico com filtro e medidas |
+| `public/dashboard/cozinhas.html` | Painel da cozinha: filtros, KPIs por sensor, gráfico, histórico com o filtro novo (período + tipo) e medidas |
 | `public/dashboard/configuracoes.html` | Adicionar, renomear e remover cozinhas |
 | `public/js/cozinhas-store.js` | Store do Pedro + sensores de cada cozinha + chamadas à API (cozinhas vêm da tabela `cozinha`, não mais do localStorage) |
 | `src/routes/cozinhas.js`, `src/controllers/cozinhaController.js`, `src/models/cozinhaModel.js` | Rota `/cozinhas`: listar, adicionar, renomear e remover na tabela `cozinha` |
@@ -50,5 +58,5 @@ Cópia do projeto Anzen-Tech com a dashboard nova (ReajusteDaDashboard/DashPedro
 | `src/controllers/usuarioController.js`, `public/login.html` | O login devolve e guarda o `ID_ESTABELECIMENTO` (e o `ID_USUARIO` certo) |
 | `src/database/script-tabelas.sql`, `src/database/script-tabela-cozinha.sql` | Tabela `cozinha` + Cozinha 1 a 4 (backup do script original em `script-tabelas-backup-2026-12-01.sql`) |
 | `public/css/dashboard-style.css` | CSS do Pedro + pequenos ajustes (estado "sem leitura", N sensores, filtros) |
-| `src/routes/leituras.js`, `src/controllers/leituraController.js`, `src/models/leituraModel.js` | Rotas novas `/leituras/atuais` e `/leituras/periodo` (só SELECT; a rota antiga continua) |
+| `src/routes/leituras.js`, `src/controllers/leituraController.js`, `src/models/leituraModel.js` | Rotas novas `/leituras/atuais`, `/leituras/periodo` e `/leituras/eventos?sensores=1,2,3&de=&ate=` (histórico de eventos; só SELECT; a rota antiga continua) |
 | `arduino/dat-acqu-ino/main.js` | `SENSORES_SIMULADOS` vai do sensor 2 ao 10 (antes era 2 e 3) |

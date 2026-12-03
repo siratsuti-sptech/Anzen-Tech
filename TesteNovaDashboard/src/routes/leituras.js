@@ -18,4 +18,9 @@ router.get("/periodo", function (req, res) {
     leituraController.buscarLeiturasPorPeriodo(req, res);
 });
 
+// GET /leituras/eventos?sensores=1,2,3&de=AAAA-MM-DD&ate=AAAA-MM-DD  (de e ate opcionais) -> eventos do histórico
+router.get("/eventos", function (req, res) {
+    leituraController.buscarEventos(req, res);
+});
+
 module.exports = router;

@@ -70,6 +70,28 @@ function buscarLeiturasPorPeriodo(idsSensores, condicaoPeriodo, parametrosPeriod
     return database.executar(instrucaoSql, parametros);
 }
 
+// Minutos em que cada sensor passou de "limite" ppm (o maior ppm de cada minuto), para montar o histórico
+// de eventos. Só volta o que está acima do limite, então a resposta é pequena mesmo com muitas leituras.
+// "condicaoPeriodo" é um trecho de SQL fixo escolhido no controller; as datas vão em "parametrosPeriodo".
+function buscarMinutosAcimaDoLimite(idsSensores, limite, condicaoPeriodo, parametrosPeriodo) {
+
+    var instrucaoSql = `SELECT
+                        l.fkSensor,
+                        DATE_FORMAT(l.dataHora, '%Y-%m-%d %H:%i:00') AS momento,
+                        MAX(l.ppm) AS ppm
+                    FROM leituraSensor AS l
+                    WHERE l.fkSensor IN (?)
+                        AND ${condicaoPeriodo}
+                    GROUP BY l.fkSensor, momento
+                    HAVING MAX(l.ppm) > ?
+                    ORDER BY l.fkSensor, momento`;
+
+    var parametros = [idsSensores].concat(parametrosPeriodo, [limite]);
+
+    console.log("Executando a instrução SQL: \n" + instrucaoSql);
+    return database.executar(instrucaoSql, parametros);
+}
+
 // Data e hora atuais do servidor MySQL (VM). A dashboard usa isso para escrever "Hoje" e "Ontem"
 // corretamente, mesmo que o relógio do computador do usuário esteja em outro fuso.
 function buscarAgoraDoBanco() {
@@ -86,5 +108,6 @@ module.exports = {
     buscarUltimasLeituras,
     buscarLeiturasAtuais,
     buscarLeiturasPorPeriodo,
+    buscarMinutosAcimaDoLimite,
     buscarAgoraDoBanco
 };
