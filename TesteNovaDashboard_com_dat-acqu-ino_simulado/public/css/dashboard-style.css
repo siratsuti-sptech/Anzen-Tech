@@ -779,57 +779,58 @@ button, select, input { font: inherit; }
     margin: 0;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 22px;
+    gap: 14px;
 }
 .lista-item { min-width: 0; display: flex; }
 .cz-card {
     flex: 1;
-    min-height: 240px;
+    min-height: 0;
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    padding: 22px 26px 20px;
+    gap: 6px;
+    padding: 14px 18px 12px;
     background: #fff;
     border: 1px solid var(--borda);
-    border-left: 6px solid #dbe2ea;
-    border-radius: 18px;
+    border-left: 5px solid #dbe2ea;
+    border-radius: 14px;
     box-shadow: var(--sombra-card);
     transition: box-shadow .18s ease, transform .18s ease;
 }
 .cz-card:hover { box-shadow: 0 10px 26px rgba(15, 37, 66, .12); transform: translateY(-2px); }
 .cz-card:focus-visible { outline: 3px solid #168b4b; outline-offset: 3px; }
-.cz-card-topo { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.cz-card-topo .ponto { width: 13px; height: 13px; flex: 0 0 auto; }
+.cz-card-topo { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.cz-card-topo .ponto { width: 11px; height: 11px; flex: 0 0 auto; }
 .cz-card-topo h2 {
     flex: 1 1 auto;
     min-width: 0;
-    font-size: 22px;
+    font-size: 17px;
     letter-spacing: -.3px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
-.cz-card .selo { flex: 0 0 auto; padding: 4px 10px; font-size: 11px; }
-.cz-card .cz-acao { font-size: 13px; line-height: 1.45; }
-.cz-card-leitura { margin-top: auto; padding-top: 6px; }
-.cz-card .cz-ppm { font-size: clamp(34px, 3vw, 46px); line-height: 1.05; }
-.cz-card .cz-ppm span { font-size: 15px; }
-.cz-card .cz-ref { margin: 3px 0 0; font-size: 12px; }
-.cz-card .cz-ref-sensor { color: #42516a; font-weight: 700; font-size: 13px; }
+.cz-card .selo { flex: 0 0 auto; padding: 3px 8px; font-size: 10px; }
+.cz-card .cz-acao { font-size: 12px; line-height: 1.4; }
+.cz-card-leitura { margin-top: auto; padding-top: 2px; }
+.cz-card .cz-ppm { font-size: clamp(24px, 2vw, 30px); line-height: 1.05; }
+.cz-card .cz-ppm span { font-size: 12px; }
+.cz-card .cz-ref { margin: 2px 0 0; font-size: 11px; }
+.cz-card .cz-ref-sensor { color: #42516a; font-weight: 700; font-size: 12px; }
 .cz-card-rodape {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding-top: 12px;
+    margin-top: 2px;
+    padding-top: 8px;
     border-top: 1px solid rgba(15, 37, 66, .08);
-    font-size: 12px;
+    font-size: 11px;
 }
 .cz-sensores-online { color: var(--texto-secundario); }
-.cz-card-abrir { font-size: 13px; font-weight: 700; color: #168b4b; white-space: nowrap; }
+.cz-card-abrir { font-size: 12px; font-weight: 700; color: #168b4b; white-space: nowrap; }
 @media (max-width: 900px) {
-    .cozinhas-lista { grid-template-columns: 1fr; gap: 14px; }
-    .cz-card { min-height: 0; padding: 18px 18px 16px; }
+    .cozinhas-lista { grid-template-columns: 1fr; gap: 10px; }
+    .cz-card { padding: 12px 14px 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
     .cz-card, .cz-card:hover { transition: none; transform: none; }
