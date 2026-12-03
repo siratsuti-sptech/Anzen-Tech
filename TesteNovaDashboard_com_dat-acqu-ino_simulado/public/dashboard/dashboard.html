@@ -19,7 +19,7 @@
 
                 <nav class="sidebar-nav" aria-label="Páginas">
                     <a class="side-link" href="../index.html">Início</a>
-                    <a class="side-link ativo" href="./dashboard.html" aria-current="page">Monitoramento Cozinhas</a>
+                    <a class="side-link ativo" href="./dashboard.html" aria-current="page">Visão geral</a>
                     <a class="side-link" href="./configuracoes.html">Configurações</a>
                 </nav>
 
@@ -35,7 +35,7 @@
             <div class="conteudo-lateral">
                 <header class="dashboard-intro">
                     <div class="intro-linha">
-                        <h1>Monitoramento Cozinhas</h1>
+                        <h1>Visão geral</h1>
                         <div class="intro-acoes">
                             <div class="campo-pesquisa">
                                 <label class="sr-only" for="pesquisa-cozinhas">Pesquisar cozinhas</label>
@@ -116,16 +116,19 @@
                     : '<p class="cz-ppm">— <span>PPM</span></p>'
                         + '<p class="cz-ref">Sem leituras ainda</p>';
                 return '<li class="lista-item">'
-                    + '<a class="cz-row cz-' + st.nivel + '" href="./cozinhas.html#cozinha-' + c.id + '"'
+                    + '<a class="cz-card cz-' + st.nivel + '" href="./cozinhas.html#cozinha-' + c.id + '"'
                     + ' aria-label="' + nome + ': status ' + nv.rotulo.toLowerCase() + '. Abrir painel da cozinha">'
+                    + '<div class="cz-card-topo">'
                     + '<span class="ponto ponto-' + st.nivel + '" aria-hidden="true"></span>'
-                    + '<div class="cz-row-principal">'
-                    + '<div class="cz-row-topo"><h2>' + nome + '</h2><span class="selo selo-' + st.nivel + '">' + nv.selo + '</span></div>'
-                    + '<p class="cz-acao">' + nv.acao + '</p>'
-                    + '<p class="cz-ref">' + st.online + ' de ' + st.total + ' sensores online</p>'
+                    + '<h2>' + nome + '</h2>'
+                    + '<span class="selo selo-' + st.nivel + '">' + nv.selo + '</span>'
                     + '</div>'
-                    + '<div class="cz-row-leitura">' + leitura + '</div>'
-                    + '<span class="cz-row-abrir">Abrir painel <span aria-hidden="true">&rarr;</span></span>'
+                    + '<p class="cz-acao">' + nv.acao + '</p>'
+                    + '<div class="cz-card-leitura">' + leitura + '</div>'
+                    + '<div class="cz-card-rodape">'
+                    + '<span class="cz-sensores-online">' + st.online + ' de ' + st.total + ' sensores online</span>'
+                    + '<span class="cz-card-abrir">Abrir painel <span aria-hidden="true">&rarr;</span></span>'
+                    + '</div>'
                     + '</a></li>';
             }).join('');
 

@@ -772,48 +772,68 @@ button, select, input { font: inherit; }
 }
 .conteudo-lateral { min-width: 0; background: var(--fundo); min-height: 100vh; }
 
-/* Visão geral em lista */
+/* Visão geral em grade de cards grandes (2 por linha) */
 .cozinhas-lista {
     list-style: none;
     padding: 0;
     margin: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+.lista-item { min-width: 0; display: flex; }
+.cz-card {
+    flex: 1;
+    min-height: 240px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
-}
-.lista-item { min-width: 0; }
-.cz-row {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto auto;
-    gap: 8px 14px;
-    align-items: center;
-    padding: 9px 14px;
+    gap: 10px;
+    padding: 22px 26px 20px;
     background: #fff;
     border: 1px solid var(--borda);
-    border-left: 5px solid #dbe2ea;
-    border-radius: 10px;
+    border-left: 6px solid #dbe2ea;
+    border-radius: 18px;
     box-shadow: var(--sombra-card);
-    transition: box-shadow .18s ease, border-color .18s ease;
+    transition: box-shadow .18s ease, transform .18s ease;
 }
-.cz-row:hover { box-shadow: 0 6px 18px rgba(15, 37, 66, .1); }
-.cz-row:focus-visible { outline: 3px solid #168b4b; outline-offset: 2px; }
-.cz-row > .ponto { width: 11px; height: 11px; }
-.cz-row-principal { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.cz-row-topo { display: flex; align-items: center; gap: 10px; }
-.cz-row-topo h2 { font-size: 15px; letter-spacing: -.2px; }
-.cz-row .selo { padding: 3px 8px; font-size: 10px; }
-.cz-row .cz-acao {
-    font-size: 11px;
-    color: var(--texto-secundario);
-    white-space: nowrap;
+.cz-card:hover { box-shadow: 0 10px 26px rgba(15, 37, 66, .12); transform: translateY(-2px); }
+.cz-card:focus-visible { outline: 3px solid #168b4b; outline-offset: 3px; }
+.cz-card-topo { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.cz-card-topo .ponto { width: 13px; height: 13px; flex: 0 0 auto; }
+.cz-card-topo h2 {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 22px;
+    letter-spacing: -.3px;
     overflow: hidden;
     text-overflow: ellipsis;
+    white-space: nowrap;
 }
-.cz-row-leitura { text-align: right; min-width: 155px; }
-.cz-row .cz-ppm { font-size: 19px; line-height: 1.1; }
-.cz-row .cz-ref { margin: 1px 0 0; font-size: 10px; }
-.cz-row .cz-ref-sensor { color: #42516a; font-weight: 700; }
-.cz-row-abrir { font-size: 11px; font-weight: 700; color: #168b4b; white-space: nowrap; }
+.cz-card .selo { flex: 0 0 auto; padding: 4px 10px; font-size: 11px; }
+.cz-card .cz-acao { font-size: 13px; line-height: 1.45; }
+.cz-card-leitura { margin-top: auto; padding-top: 6px; }
+.cz-card .cz-ppm { font-size: clamp(34px, 3vw, 46px); line-height: 1.05; }
+.cz-card .cz-ppm span { font-size: 15px; }
+.cz-card .cz-ref { margin: 3px 0 0; font-size: 12px; }
+.cz-card .cz-ref-sensor { color: #42516a; font-weight: 700; font-size: 13px; }
+.cz-card-rodape {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(15, 37, 66, .08);
+    font-size: 12px;
+}
+.cz-sensores-online { color: var(--texto-secundario); }
+.cz-card-abrir { font-size: 13px; font-weight: 700; color: #168b4b; white-space: nowrap; }
+@media (max-width: 900px) {
+    .cozinhas-lista { grid-template-columns: 1fr; gap: 14px; }
+    .cz-card { min-height: 0; padding: 18px 18px 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .cz-card, .cz-card:hover { transition: none; transform: none; }
+}
 
 .page-cozinhas .dashboard-conteudo { padding-top: 14px; }
 .page-cozinhas .view { gap: 13px; }
@@ -830,8 +850,6 @@ button, select, input { font: inherit; }
     .sidebar-footer { margin-top: 10px; width: 100%; display: flex; align-items: center; gap: 12px; }
     .sidebar-user { margin-bottom: 0; }
     .sidebar-footer .btn-logout { width: auto; padding: 8px 14px; }
-    .cz-row { grid-template-columns: auto minmax(0, 1fr) auto; }
-    .cz-row-abrir { display: none; }
 }
 @media (max-width: 760px) {
     .side-link { flex: 1 1 140px; font-size: 12px; padding: 9px 10px; }
@@ -839,8 +857,6 @@ button, select, input { font: inherit; }
     .campo-pesquisa, .campo-pesquisa input, .form-add-cozinha, .form-add-cozinha input { width: 100%; }
     .form-add-cozinha { flex-wrap: wrap; }
     .form-add-cozinha button { flex: 1 1 100%; }
-    .cz-row { grid-template-columns: auto minmax(0, 1fr); }
-    .cz-row-leitura { grid-column: 2; text-align: left; }
 }
 
 /* Configurações */
