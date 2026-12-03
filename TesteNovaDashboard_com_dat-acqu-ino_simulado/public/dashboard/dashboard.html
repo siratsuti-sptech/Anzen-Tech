@@ -109,7 +109,8 @@
                 const st = CozinhasStore.statusCozinha(c);
                 const nv = NIVEIS[st.nivel];
                 const nome = CozinhasStore.escapar(c.nome);
-                const leitura = '<p class="cz-ppm">' + (st.maior ? fmtPPM(st.ppm) : '—') + ' <span>PPM</span></p>';
+                const leitura = '<p class="cz-ppm">' + (st.maior ? fmtPPM(st.ppm) : '—') + ' <span>PPM</span></p>'
+                    + '<p class="cz-ppm-legenda">' + (st.maior ? 'Maior leitura agora' : 'Sem leituras ainda') + '</p>';
                 return '<li class="lista-item">'
                     + '<a class="cz-card cz-' + st.nivel + '" href="./cozinhas.html#cozinha-' + c.id + '"'
                     + ' aria-label="' + nome + ': status ' + nv.rotulo.toLowerCase() + '. Abrir painel da cozinha">'
