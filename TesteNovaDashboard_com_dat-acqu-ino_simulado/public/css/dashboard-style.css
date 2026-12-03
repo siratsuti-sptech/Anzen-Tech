@@ -822,8 +822,6 @@ button, select, input { font: inherit; }
 .cz-card-leitura { margin-top: auto; }
 .cz-card .cz-ppm { font-size: 32px; line-height: 1; color: #000; }
 .cz-card .cz-ppm span { font-size: 15px; font-weight: 700; color: #000; }
-.cz-card .cz-ref { margin: 1px 0 0; font-size: 14px; line-height: 1.25; color: #000; }
-.cz-card .cz-ref-sensor { font-weight: 700; font-size: 15px; }
 .cz-card-rodape {
     display: flex;
     align-items: center;
