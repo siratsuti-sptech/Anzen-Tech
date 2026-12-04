@@ -90,6 +90,7 @@
                                 <div class="area-grafico">
                                     <canvas id="myChart" role="img" aria-label="Gráfico de linhas da concentração de GLP por sensor"></canvas>
                                     <p class="grafico-vazio" id="grafico-vazio" hidden></p>
+                                    <div class="legenda-dica" id="legenda-dica" role="tooltip" hidden></div>
                                 </div>
                             </section>
 
@@ -97,7 +98,6 @@
                                 <div class="historico-cabecalho">
                                     <div>
                                         <h2 id="historico-titulo">Histórico de eventos</h2>
-                                        <p class="card-subtitulo">Filtre por período e tipo de evento</p>
                                     </div>
 
                                     <!-- Filtro do histórico: período (atalhos ou datas) + tipo. Independe do período do gráfico. -->
@@ -403,6 +403,7 @@
             graficoSub: document.getElementById('grafico-subtitulo'),
             canvas: document.getElementById('myChart'),
             graficoVazio: document.getElementById('grafico-vazio'),
+            legendaDica: document.getElementById('legenda-dica'),
             // histórico e o filtro dele
             filtroWrap: document.querySelector('.card-historico .filtro-wrap'),
             btnHistorico: document.getElementById('btn-filtro-historico'),
@@ -591,6 +592,13 @@
             }
         };
 
+        // Balão com o nome do sensor ao passar o mouse na legenda
+        function esconderDicaLegenda() {
+            el.legendaDica.hidden = true;
+            el.canvas.style.cursor = '';
+        }
+        el.canvas.addEventListener('mouseleave', esconderDicaLegenda);
+
         function criarGrafico() {
             grafico = new Chart(el.canvas, {
                 type: 'line',
@@ -604,7 +612,28 @@
                     plugins: {
                         legend: {
                             position: 'bottom',
-                            labels: { usePointStyle: false, boxWidth: 24, boxHeight: 3, padding: 14, color: '#000', font: { size: 13 } }
+                            labels: {
+                                usePointStyle: false, boxWidth: 24, boxHeight: 3, padding: 14, color: '#000', font: { size: 13 },
+                                // Legenda mostra só "Sensor N"; o nome do local aparece ao passar o mouse
+                                generateLabels: function (chart) {
+                                    const itens = Chart.defaults.plugins.legend.labels.generateLabels(chart);
+                                    itens.forEach(function (item) {
+                                        const ds = chart.data.datasets[item.datasetIndex];
+                                        if (ds && ds.rotuloCurto) item.text = ds.rotuloCurto;
+                                    });
+                                    return itens;
+                                }
+                            },
+                            onHover: function (evento, item) {
+                                const ds = grafico && grafico.data.datasets[item.datasetIndex];
+                                if (!ds || !ds.nomeSensor) return;
+                                el.canvas.style.cursor = 'pointer';
+                                el.legendaDica.textContent = ds.nomeSensor;
+                                el.legendaDica.style.left = evento.x + 'px';
+                                el.legendaDica.style.top = evento.y + 'px';
+                                el.legendaDica.hidden = false;
+                            },
+                            onLeave: esconderDicaLegenda
                         },
                         tooltip: {
                             callbacks: {
@@ -673,6 +702,8 @@
                 const cor = corSensor(c.sensores.indexOf(sensor));
                 return {
                     label: 'Sensor ' + sensor.id + ' · ' + sensor.nome,
+                    rotuloCurto: 'Sensor ' + sensor.id,
+                    nomeSensor: sensor.nome,
                     data: series.porSensor[sensor.id] || [],
                     borderColor: cor,
                     backgroundColor: cor,
