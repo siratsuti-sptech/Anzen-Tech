@@ -42,7 +42,7 @@
                         <div class="cozinha-topo">
                             <h2 id="cz-nome">Carregando…</h2>
                             <span class="selo" id="cz-selo"></span>
-                            <p class="card-subtitulo" id="cz-leitura"></p>
+                            <p class="cz-medida" id="cz-medida"></p>
                         </div>
 
                         <!-- Filtros: período, sensor e datas (período personalizado) -->
@@ -171,24 +171,6 @@
                                 </div>
                             </section>
                         </div>
-
-                        <section class="medidas-secao" aria-labelledby="medidas-titulo">
-                            <h2 class="medidas-titulo" id="medidas-titulo">Medidas a serem tomadas</h2>
-                            <div class="medidas">
-                                <article class="nivel nivel-normal" data-nivel="normal">
-                                    <h3>Normal <span class="faixa">Até 300 PPM</span> <span class="nivel-atual">Nível atual</span></h3>
-                                    <p>Sem ação. Rotina normal.</p>
-                                </article>
-                                <article class="nivel nivel-atencao" data-nivel="atencao">
-                                    <h3>Atenção <span class="faixa">301 a 999 PPM</span> <span class="nivel-atual">Nível atual</span></h3>
-                                    <p>Ventile e verifique mangueira e regulador.</p>
-                                </article>
-                                <article class="nivel nivel-critico" data-nivel="critico">
-                                    <h3>Crítico <span class="faixa">1.000 PPM ou mais</span> <span class="nivel-atual">Nível atual</span></h3>
-                                    <p>Feche o registro · Ventile · Evacue · <strong>Ligue 193</strong></p>
-                                </article>
-                            </div>
-                        </section>
                     </section>
                 </main>
             </div>
@@ -259,14 +241,6 @@
         }
         function fmtDiaIso(iso) { return iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4); }
         function fmtDM(iso) { return iso.slice(8, 10) + '/' + iso.slice(5, 7); }
-
-        function fmtQuando(momento, comSegundos) {
-            const p = partes(momento);
-            const hora = p.h + ':' + p.mi + (comSegundos ? ':' + p.s : '');
-            if (dados && p.dia === dados.hoje) return 'Hoje, ' + hora;
-            if (dados && p.dia === dados.ontem) return 'Ontem, ' + hora;
-            return p.d + '/' + p.me + '/' + p.a + ', ' + hora;
-        }
 
         function rotuloPonto(momento, segundos, variosDias) {
             const p = partes(momento);
@@ -416,7 +390,7 @@
             avisoConexao: document.getElementById('aviso-conexao'),
             nome: document.getElementById('cz-nome'),
             selo: document.getElementById('cz-selo'),
-            leitura: document.getElementById('cz-leitura'),
+            medida: document.getElementById('cz-medida'),
             periodo: document.getElementById('filtro-periodo'),
             sensor: document.getElementById('filtro-sensor'),
             campoDe: document.getElementById('campo-de'),
@@ -426,7 +400,6 @@
             aplicar: document.getElementById('btn-aplicar'),
             filtroAviso: document.getElementById('filtro-aviso'),
             kpis: document.getElementById('kpis-sensores'),
-            niveis: document.querySelectorAll('.nivel'),
             graficoSub: document.getElementById('grafico-subtitulo'),
             canvas: document.getElementById('myChart'),
             graficoVazio: document.getElementById('grafico-vazio'),
@@ -480,13 +453,9 @@
             el.nome.textContent = c.nome;
             el.selo.className = 'selo selo-' + st.nivel;
             el.selo.textContent = NIVEIS[st.nivel].selo;
-            let maisRecente = null;
-            c.sensores.forEach(function (s) {
-                if (s.dataHora && (!maisRecente || s.dataHora > maisRecente)) maisRecente = s.dataHora;
-            });
-            const ultima = maisRecente ? 'Última leitura ' + fmtQuando(maisRecente, true) : 'Nenhuma leitura recebida ainda';
-            el.leitura.textContent = ultima + ' · ' + st.online + ' de ' + st.total + ' sensores online';
-            el.niveis.forEach(function (n) { n.classList.toggle('ativo', n.dataset.nivel === st.nivel); });
+            // Medida a ser tomada no nível atual, em texto, ao lado do selo
+            el.medida.className = 'cz-medida cz-medida-' + st.nivel;
+            el.medida.textContent = NIVEIS[st.nivel].acao;
             document.title = c.nome + ' · Dashboard de Monitoramento de GLP';
         }
 
@@ -799,7 +768,8 @@
         function rotear() {
             if (!cozinhas.length) {
                 el.nome.textContent = 'Nenhuma cozinha monitorada';
-                el.leitura.textContent = 'Adicione uma cozinha em Configurações ou na Visão geral.';
+                el.medida.className = 'cz-medida';
+                el.medida.textContent = 'Adicione uma cozinha em Configurações ou na Visão geral.';
                 el.selo.className = 'selo';
                 el.selo.textContent = '';
                 renderAbas();

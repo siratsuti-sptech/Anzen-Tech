@@ -1170,9 +1170,11 @@ button, select, input { font: inherit; }
 .page-cozinhas .btn-aplicar { font-size: 14px; }
 .page-cozinhas .filtro-erro { font-size: 13px; }
 
-/* Medidas a serem tomadas */
-.page-cozinhas .medidas-titulo { font-size: 17px; color: #000; }
-.page-cozinhas .nivel h3 { font-size: 15px; color: #000; }
-.page-cozinhas .nivel .faixa { font-size: 13px; font-weight: 600; color: #000; }
-.page-cozinhas .nivel p { font-size: 14px; color: #000; }
-.page-cozinhas .nivel-atual { font-size: 12px; color: #000; }
+/* Medida a ser tomada, em texto, ao lado do selo de status */
+.page-cozinhas .cz-medida { font-size: 18px; font-weight: 700; line-height: 1.3; color: #000; }
+.page-cozinhas .cz-medida-critico { color: var(--c-critico-texto); }
+
+/* Sem o bloco de medidas embaixo, o gráfico e o histórico usam o espaço que sobrou */
+@media (min-width: 861px) {
+    .page-cozinhas .graficos { --altura-grafico: clamp(260px, calc(100vh - 430px), 560px); }
+}
