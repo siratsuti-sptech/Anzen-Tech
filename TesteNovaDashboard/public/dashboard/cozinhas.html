@@ -200,14 +200,6 @@
             '7d': 'Últimos 7 dias',
             '30d': 'Últimos 30 dias'
         };
-        const NOTA_AGRUPAMENTO = {
-            1: ' · máximo a cada segundo',
-            5: ' · máximo a cada 5 segundos',
-            60: ' · máximo por minuto',
-            3600: ' · máximo por hora',
-            14400: ' · máximo a cada 4 horas',
-            86400: ' · máximo por dia'
-        };
 
         // ===== Estado da tela =====
         const estado = {
@@ -241,6 +233,14 @@
         }
         function fmtDiaIso(iso) { return iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4); }
         function fmtDM(iso) { return iso.slice(8, 10) + '/' + iso.slice(5, 7); }
+
+        function fmtQuando(momento, comSegundos) {
+            const p = partes(momento);
+            const hora = p.h + ':' + p.mi + (comSegundos ? ':' + p.s : '');
+            if (dados && p.dia === dados.hoje) return 'Hoje, ' + hora;
+            if (dados && p.dia === dados.ontem) return 'Ontem, ' + hora;
+            return p.d + '/' + p.me + '/' + p.a + ', ' + hora;
+        }
 
         function rotuloPonto(momento, segundos, variosDias) {
             const p = partes(momento);
@@ -456,6 +456,13 @@
             // Medida a ser tomada no nível atual, em texto, ao lado do selo
             el.medida.className = 'cz-medida cz-medida-' + st.nivel;
             el.medida.textContent = NIVEIS[st.nivel].acao;
+            // Subtítulo do gráfico: última leitura e quantos sensores estão online
+            let maisRecente = null;
+            c.sensores.forEach(function (s) {
+                if (s.dataHora && (!maisRecente || s.dataHora > maisRecente)) maisRecente = s.dataHora;
+            });
+            const ultima = maisRecente ? 'Última leitura ' + fmtQuando(maisRecente, true) : 'Nenhuma leitura recebida ainda';
+            el.graficoSub.textContent = ultima + ' · ' + st.online + ' de ' + st.total + ' sensores online';
             document.title = c.nome + ' · Dashboard de Monitoramento de GLP';
         }
 
@@ -691,7 +698,6 @@
                     : 'Nenhuma leitura registrada neste período.');
             el.graficoVazio.hidden = series.momentos.length !== 0;
 
-            el.graficoSub.textContent = c.nome + ' · ' + rotuloPeriodo() + (carregando ? '' : (NOTA_AGRUPAMENTO[segundos] || ''));
             el.canvas.setAttribute('aria-label', 'Gráfico de linhas da concentração de GLP, ' + c.nome + ', ' + rotuloPeriodo()
                 + ', sensores: ' + visiveis.map(function (s) { return 'Sensor ' + s.id + ' · ' + s.nome; }).join(', '));
         }
@@ -770,6 +776,7 @@
                 el.nome.textContent = 'Nenhuma cozinha monitorada';
                 el.medida.className = 'cz-medida';
                 el.medida.textContent = 'Adicione uma cozinha em Configurações ou na Visão geral.';
+                el.graficoSub.textContent = '';
                 el.selo.className = 'selo';
                 el.selo.textContent = '';
                 renderAbas();
