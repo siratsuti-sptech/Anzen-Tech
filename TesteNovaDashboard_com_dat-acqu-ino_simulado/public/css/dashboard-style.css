@@ -897,6 +897,35 @@ button, select, input { font: inherit; }
     .page-visao-geral .medidas { grid-template-columns: 1fr; }
 }
 
+/* Configurações: mesmas proporções e textos em preto da Visão geral (projetor) */
+.page-configuracoes .dashboard-intro { min-height: 88px; display: flex; align-items: center; padding-top: 20px; padding-bottom: 18px; }
+.page-configuracoes .dashboard-intro h1 { font-size: clamp(26px, 2.1vw, 32px); }
+.page-configuracoes .config-card { padding: 18px 22px; border-radius: 14px; color: #000; }
+.page-configuracoes .config-card h2 { font-size: 22px; line-height: 1.25; color: #000; }
+.page-configuracoes .card-subtitulo { margin-top: 4px; font-size: 16px; line-height: 1.35; color: #000; }
+.page-configuracoes .config-form-linha { gap: 12px 14px; margin-top: 14px; }
+.page-configuracoes .config-form-linha .campo { max-width: 360px; gap: 6px; }
+.page-configuracoes .campo label { font-size: 15px; font-weight: 600; color: #000; }
+.page-configuracoes .campo input { height: 50px; padding: 0 14px; border-radius: 10px; font-size: 17px; color: #000; }
+.page-configuracoes .btn-config { height: 44px; padding: 0 18px; border-radius: 10px; font-size: 16px; color: #000; }
+.page-configuracoes .btn-primario { height: 50px; padding: 0 22px; }
+.page-configuracoes .btn-perigo { color: #b42318; }
+.page-configuracoes .config-contador { font-size: 15px; color: #000; }
+.page-configuracoes .config-aviso { font-size: 15px; }
+.page-configuracoes .config-lista { margin-top: 14px; gap: 10px; }
+.page-configuracoes .config-item { padding: 12px 16px; border-left-width: 6px; border-radius: 12px; }
+.page-configuracoes .config-item-info { gap: 6px 12px; }
+.page-configuracoes .config-item-info strong { font-size: 20px; color: #000; }
+.page-configuracoes .config-id { font-size: 15px; color: #000; }
+.page-configuracoes .config-link { font-size: 15px; font-weight: 800; color: #000; }
+.page-configuracoes .config-editar { gap: 8px; }
+.page-configuracoes .config-editar input { width: 230px; height: 44px; padding: 0 12px; border-radius: 10px; font-size: 17px; color: #000; }
+.page-configuracoes .config-editar .btn-config { height: 44px; }
+.page-configuracoes .config-vazio { font-size: 16px; color: #000; }
+@media (max-width: 620px) {
+    .page-configuracoes .config-editar input { width: 100%; }
+}
+
 .page-cozinhas .dashboard-conteudo { padding-top: 14px; }
 .page-cozinhas .view { gap: 13px; }
 
