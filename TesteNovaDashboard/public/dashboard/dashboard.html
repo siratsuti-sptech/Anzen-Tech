@@ -6,9 +6,10 @@
     <title>Dashboard de Monitoramento de GLP</title>
     <link rel="stylesheet" href="../css/dashboard-style.css">
     <script src="../js/sessao.js"></script>
+    <script src="../js/sidebar.js"></script>
     <script src="../js/cozinhas-store.js"></script>
 </head>
-<body class="dashboard-page" onload="validarSessao()">
+<body class="dashboard-page page-visao-geral" onload="validarSessao()">
     <div class="janela com-sidebar">
         <div class="layout-lateral">
             <aside class="sidebar" aria-label="Navegação principal">
@@ -19,7 +20,7 @@
 
                 <nav class="sidebar-nav" aria-label="Páginas">
                     <a class="side-link" href="../index.html">Início</a>
-                    <a class="side-link ativo" href="./dashboard.html" aria-current="page">Monitoramento Cozinhas</a>
+                    <a class="side-link ativo" href="./dashboard.html" aria-current="page">Visão geral</a>
                     <a class="side-link" href="./configuracoes.html">Configurações</a>
                 </nav>
 
@@ -35,7 +36,7 @@
             <div class="conteudo-lateral">
                 <header class="dashboard-intro">
                     <div class="intro-linha">
-                        <h1>Monitoramento Cozinhas</h1>
+                        <h1>Visão geral</h1>
                         <div class="intro-acoes">
                             <div class="campo-pesquisa">
                                 <label class="sr-only" for="pesquisa-cozinhas">Pesquisar cozinhas</label>
@@ -54,6 +55,27 @@
                 <main class="dashboard-conteudo">
                     <section class="view" id="view-geral" aria-label="Visão geral das cozinhas">
                         <p class="aviso-conexao" id="aviso-conexao" role="alert" hidden></p>
+                        <section class="medidas-secao" aria-labelledby="medidas-titulo">
+                            <h2 class="medidas-titulo" id="medidas-titulo">Medidas a serem tomadas</h2>
+                            <div class="medidas">
+                                <article class="nivel nivel-normal" data-nivel="normal">
+                                    <h3>Normal <span class="faixa">Até 300 PPM</span> <span class="nivel-atual">Nível atual</span></h3>
+                                    <p>Sem ação. Rotina normal.</p>
+                                    <div class="nivel-cozinhas" aria-label="Cozinhas em normal"></div>
+                                </article>
+                                <article class="nivel nivel-atencao" data-nivel="atencao">
+                                    <h3>Atenção <span class="faixa">301 a 999 PPM</span> <span class="nivel-atual">Nível atual</span></h3>
+                                    <p>Ventile e verifique mangueira e regulador.</p>
+                                    <div class="nivel-cozinhas" aria-label="Cozinhas em atenção"></div>
+                                </article>
+                                <article class="nivel nivel-critico" data-nivel="critico">
+                                    <h3>Crítico <span class="faixa">1.000 PPM ou mais</span> <span class="nivel-atual">Nível atual</span></h3>
+                                    <p>Feche o registro · Ventile · Evacue · <strong>Ligue 193</strong></p>
+                                    <div class="nivel-cozinhas" aria-label="Cozinhas em crítico"></div>
+                                </article>
+                            </div>
+                        </section>
+
                         <ul class="cozinhas-lista" id="cozinhas-lista"></ul>
                         <p class="lista-vazio" id="lista-vazio" hidden>Nenhuma cozinha encontrada para a pesquisa.</p>
                     </section>
@@ -83,6 +105,7 @@
         const campoNova = document.getElementById('nova-cozinha');
         const avisoAdd = document.getElementById('add-aviso');
         const avisoConexao = document.getElementById('aviso-conexao');
+        const blocosMedidas = document.querySelectorAll('.medidas .nivel');
         let termoPesquisa = '';
 
         function cozinhasFiltradas() {
@@ -96,7 +119,7 @@
         function renderSidebar() {
             abas.innerHTML = CozinhasStore.ordenar(cozinhas).map(function (c) {
                 const st = CozinhasStore.statusCozinha(c);
-                return '<a class="side-link side-cozinha" href="./cozinhas.html#cozinha-' + c.id + '">'
+                return '<a class="side-link side-cozinha" title="' + CozinhasStore.escapar(c.nome) + '" href="./cozinhas.html#cozinha-' + c.id + '">'
                     + '<span class="ponto ponto-' + st.nivel + '" aria-hidden="true"></span>'
                     + '<span>' + CozinhasStore.escapar(c.nome) + '</span>'
                     + '<span class="sr-only">, status ' + NIVEIS[st.nivel].rotulo.toLowerCase() + '</span></a>';
@@ -109,23 +132,21 @@
                 const st = CozinhasStore.statusCozinha(c);
                 const nv = NIVEIS[st.nivel];
                 const nome = CozinhasStore.escapar(c.nome);
-                const leitura = st.maior
-                    ? '<p class="cz-ppm">' + fmtPPM(st.ppm) + ' <span>PPM</span></p>'
-                        + '<p class="cz-ref">Maior leitura agora</p>'
-                        + '<p class="cz-ref cz-ref-sensor">' + CozinhasStore.escapar(st.maior.nome) + '</p>'
-                    : '<p class="cz-ppm">— <span>PPM</span></p>'
-                        + '<p class="cz-ref">Sem leituras ainda</p>';
+                const leitura = '<p class="cz-ppm">' + (st.maior ? fmtPPM(st.ppm) : '—') + ' <span>PPM</span></p>'
+                    + '<p class="cz-ppm-legenda">' + (st.maior ? 'Maior leitura agora' : 'Sem leituras ainda') + '</p>';
                 return '<li class="lista-item">'
-                    + '<a class="cz-row cz-' + st.nivel + '" href="./cozinhas.html#cozinha-' + c.id + '"'
+                    + '<a class="cz-card cz-' + st.nivel + '" href="./cozinhas.html#cozinha-' + c.id + '"'
                     + ' aria-label="' + nome + ': status ' + nv.rotulo.toLowerCase() + '. Abrir painel da cozinha">'
+                    + '<div class="cz-card-topo">'
                     + '<span class="ponto ponto-' + st.nivel + '" aria-hidden="true"></span>'
-                    + '<div class="cz-row-principal">'
-                    + '<div class="cz-row-topo"><h2>' + nome + '</h2><span class="selo selo-' + st.nivel + '">' + nv.selo + '</span></div>'
-                    + '<p class="cz-acao">' + nv.acao + '</p>'
-                    + '<p class="cz-ref">' + st.online + ' de ' + st.total + ' sensores online</p>'
+                    + '<h2>' + nome + '</h2>'
+                    + '<span class="selo selo-' + st.nivel + '">' + nv.selo + '</span>'
                     + '</div>'
-                    + '<div class="cz-row-leitura">' + leitura + '</div>'
-                    + '<span class="cz-row-abrir">Abrir painel <span aria-hidden="true">&rarr;</span></span>'
+                    + '<div class="cz-card-leitura">' + leitura + '</div>'
+                    + '<div class="cz-card-rodape">'
+                    + '<span class="cz-sensores-online">' + st.online + ' de ' + st.total + ' sensores online</span>'
+                    + '<span class="cz-card-abrir">Abrir painel <span aria-hidden="true">&rarr;</span></span>'
+                    + '</div>'
                     + '</a></li>';
             }).join('');
 
@@ -133,6 +154,30 @@
                 ? 'Nenhuma cozinha cadastrada. Adicione uma cozinha para começar o monitoramento.'
                 : 'Nenhuma cozinha encontrada para a pesquisa.';
             listaVazia.hidden = !carregou || filtradas.length !== 0;
+        }
+
+        // Medidas: seleciona o nível mais grave entre todas as cozinhas
+        // (crítico > atenção > normal) e lista em cada bloco as cozinhas que estão nele.
+        function renderMedidas() {
+            const porNivel = { normal: [], atencao: [], critico: [] };
+            let pior = null;
+            CozinhasStore.ordenar(cozinhas).forEach(function (c) {
+                const nivel = CozinhasStore.statusCozinha(c).nivel;
+                if (!porNivel[nivel]) return; // cozinha sem leitura não entra em nenhuma faixa
+                porNivel[nivel].push(c);
+                if (!pior || CozinhasStore.PESO[nivel] > CozinhasStore.PESO[pior]) pior = nivel;
+            });
+
+            blocosMedidas.forEach(function (bloco) {
+                const nivel = bloco.dataset.nivel;
+                const doNivel = porNivel[nivel];
+                bloco.classList.toggle('ativo', nivel === pior);
+                bloco.querySelector('.nivel-cozinhas').innerHTML = doNivel.length
+                    ? doNivel.map(function (c) {
+                        return '<span class="nivel-cz">' + CozinhasStore.escapar(c.nome) + '</span>';
+                    }).join('')
+                    : '<span class="nivel-cz-vazio">Nenhuma cozinha</span>';
+            });
         }
 
         // Busca as cozinhas no banco e redesenha a tela.
@@ -144,6 +189,7 @@
                 carregou = true;
                 avisoConexao.hidden = true;
                 renderSidebar();
+                renderMedidas();
                 renderLista();
             } catch (erro) {
                 avisoConexao.textContent = 'Não foi possível carregar as cozinhas: ' + erro.message;

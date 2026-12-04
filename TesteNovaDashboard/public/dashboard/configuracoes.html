@@ -6,6 +6,7 @@
     <title>Configurações · Dashboard de Monitoramento de GLP</title>
     <link rel="stylesheet" href="../css/dashboard-style.css">
     <script src="../js/sessao.js"></script>
+    <script src="../js/sidebar.js"></script>
     <script src="../js/cozinhas-store.js"></script>
 </head>
 <body class="dashboard-page page-configuracoes" onload="validarSessao()">
@@ -95,7 +96,7 @@
         function renderAbas() {
             abas.innerHTML = CozinhasStore.ordenar(cozinhas).map(function (c) {
                 const st = CozinhasStore.statusCozinha(c);
-                return '<a class="side-link side-cozinha" href="./cozinhas.html#cozinha-' + c.id + '">'
+                return '<a class="side-link side-cozinha" title="' + CozinhasStore.escapar(c.nome) + '" href="./cozinhas.html#cozinha-' + c.id + '">'
                     + '<span class="ponto ponto-' + st.nivel + '" aria-hidden="true"></span>'
                     + '<span>' + CozinhasStore.escapar(c.nome) + '</span></a>';
             }).join('');

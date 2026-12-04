@@ -772,48 +772,204 @@ button, select, input { font: inherit; }
 }
 .conteudo-lateral { min-width: 0; background: var(--fundo); min-height: 100vh; }
 
-/* Visão geral em lista */
+/* Botão de recolher/expandir a navbar lateral (criado por js/sidebar.js) */
+.sidebar-toggle {
+    position: absolute;
+    top: 22px;
+    right: 10px;
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 9px;
+    background: rgba(255,255,255,.06);
+    color: #fff;
+    cursor: pointer;
+    transition: background .18s ease;
+}
+.sidebar-toggle:hover { background: rgba(255,255,255,.16); }
+.sidebar-toggle:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+.sidebar-toggle svg { transition: transform .22s ease; }
+.sidebar-animar .layout-lateral { transition: grid-template-columns .22s ease; }
+
+/* Navbar recolhida: fica só o botão e as bolinhas de status das cozinhas */
+@media (min-width: 981px) {
+    .sidebar-recolhida .layout-lateral { grid-template-columns: 72px minmax(0, 1fr); }
+    .sidebar-recolhida .sidebar { padding: 76px 10px 16px; }
+    .sidebar-recolhida .sidebar-toggle { right: 50%; transform: translateX(50%); }
+    .sidebar-recolhida .sidebar-toggle svg { transform: rotate(180deg); }
+    .sidebar-recolhida .sidebar-brand,
+    .sidebar-recolhida .sidebar-nav,
+    .sidebar-recolhida .sidebar-subtitulo,
+    .sidebar-recolhida .sidebar-footer { display: none; }
+    .sidebar-recolhida .side-abas { gap: 6px; }
+    .sidebar-recolhida .side-link { justify-content: center; padding: 13px 0; }
+    .sidebar-recolhida .side-link > span:not(.ponto) { display: none; }
+    .sidebar-recolhida .side-link .ponto { width: 14px; height: 14px; }
+}
+@media (max-width: 980px) {
+    .sidebar-toggle { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .sidebar-animar .layout-lateral, .sidebar-toggle svg { transition: none; }
+}
+
+/* Visão geral em grade de cards grandes (2 por linha) */
 .cozinhas-lista {
     list-style: none;
     padding: 0;
     margin: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+.lista-item { min-width: 0; display: flex; }
+.cz-card {
+    flex: 1;
+    min-height: 170px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
-}
-.lista-item { min-width: 0; }
-.cz-row {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto auto;
-    gap: 8px 14px;
-    align-items: center;
-    padding: 9px 14px;
+    gap: 3px;
+    padding: 10px 18px 8px;
+    color: #000;
     background: #fff;
     border: 1px solid var(--borda);
     border-left: 5px solid #dbe2ea;
-    border-radius: 10px;
+    border-radius: 14px;
     box-shadow: var(--sombra-card);
-    transition: box-shadow .18s ease, border-color .18s ease;
+    transition: box-shadow .18s ease, transform .18s ease;
 }
-.cz-row:hover { box-shadow: 0 6px 18px rgba(15, 37, 66, .1); }
-.cz-row:focus-visible { outline: 3px solid #168b4b; outline-offset: 2px; }
-.cz-row > .ponto { width: 11px; height: 11px; }
-.cz-row-principal { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.cz-row-topo { display: flex; align-items: center; gap: 10px; }
-.cz-row-topo h2 { font-size: 15px; letter-spacing: -.2px; }
-.cz-row .selo { padding: 3px 8px; font-size: 10px; }
-.cz-row .cz-acao {
-    font-size: 11px;
-    color: var(--texto-secundario);
-    white-space: nowrap;
+.cz-card:hover { box-shadow: 0 10px 26px rgba(15, 37, 66, .12); transform: translateY(-2px); }
+.cz-card:focus-visible { outline: 3px solid #168b4b; outline-offset: 3px; }
+.cz-card-topo { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.cz-card-topo .ponto { width: 13px; height: 13px; flex: 0 0 auto; }
+.cz-card-topo h2 {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 21px;
+    line-height: 1.2;
+    letter-spacing: -.3px;
+    color: #000;
     overflow: hidden;
     text-overflow: ellipsis;
+    white-space: nowrap;
 }
-.cz-row-leitura { text-align: right; min-width: 155px; }
-.cz-row .cz-ppm { font-size: 19px; line-height: 1.1; }
-.cz-row .cz-ref { margin: 1px 0 0; font-size: 10px; }
-.cz-row .cz-ref-sensor { color: #42516a; font-weight: 700; }
-.cz-row-abrir { font-size: 11px; font-weight: 700; color: #168b4b; white-space: nowrap; }
+/* Textos todos em preto para boa leitura em projetor */
+.cz-card .selo { flex: 0 0 auto; padding: 3px 9px; font-size: 13px; font-weight: 800; color: #000; }
+.cz-card .selo-normal { background: #86e0a8; }
+.cz-card .selo-atencao { background: #f3c34b; }
+.cz-card .selo-critico { background: #ff9b91; }
+.cz-card .selo-sem-dados { background: #d5dde7; }
+.cz-card .cz-acao { font-size: 15px; line-height: 1.3; color: #000; font-weight: 500; }
+/* Leitura alinhada à esquerda, no meio do espaço livre do card; o número segue a cor do status */
+.cz-card-leitura { margin: auto 0; text-align: left; }
+.cz-card .cz-ppm { font-size: 32px; line-height: 1; color: #000; }
+.cz-card.cz-normal .cz-ppm { color: var(--c-normal-texto); }
+.cz-card.cz-atencao .cz-ppm { color: var(--c-atencao-texto); }
+.cz-card.cz-critico .cz-ppm { color: var(--c-critico-texto); }
+.cz-card .cz-ppm span { font-size: 15px; font-weight: 700; color: #000; }
+.cz-ppm-legenda { margin-top: 3px; font-size: 14px; line-height: 1.25; color: #000; }
+.cz-card-rodape {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 5px;
+    border-top: 1px solid rgba(0, 0, 0, .15);
+    font-size: 14px;
+    line-height: 1.3;
+}
+.cz-sensores-online { color: #000; }
+.cz-card-abrir { font-size: 15px; font-weight: 800; color: #000; white-space: nowrap; }
+@media (max-width: 900px) {
+    .cozinhas-lista { grid-template-columns: 1fr; gap: 10px; }
+    .cz-card { padding: 12px 14px 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .cz-card, .cz-card:hover { transition: none; transform: none; }
+}
+
+/* Visão geral: barra superior maior (boa leitura em projetor) */
+.page-visao-geral .dashboard-intro { padding-top: 20px; padding-bottom: 18px; }
+.page-visao-geral .dashboard-intro h1 { font-size: clamp(26px, 2.1vw, 32px); }
+.page-visao-geral .intro-acoes { gap: 12px; }
+.page-visao-geral .campo-pesquisa input,
+.page-visao-geral .form-add-cozinha input {
+    width: 280px;
+    height: 50px;
+    font-size: 17px;
+    border-radius: 10px;
+}
+.page-visao-geral .campo-pesquisa input { padding-left: 42px; }
+.page-visao-geral .form-add-cozinha input { padding: 0 14px; }
+.page-visao-geral .campo-pesquisa::before { left: 14px; width: 16px; height: 16px; border-width: 2.2px; }
+.page-visao-geral .campo-pesquisa::after { left: 27px; top: calc(50% + 6px); width: 8px; height: 2.2px; }
+.page-visao-geral .form-add-cozinha { gap: 12px; }
+.page-visao-geral .form-add-cozinha button { height: 50px; padding: 0 22px; font-size: 16px; border-radius: 10px; }
+.page-visao-geral .form-aviso { font-size: 15px; }
+/* Seção de medidas acima dos cards: maior e em preto (projetor) */
+.page-visao-geral .medidas-secao { margin-bottom: 8px; gap: 8px; }
+.page-visao-geral .medidas-titulo { font-size: 20px; color: #000; }
+.page-visao-geral .medidas { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.page-visao-geral .nivel { min-height: 0; padding: 12px 16px; border-left-width: 6px; border-radius: 14px; }
+.page-visao-geral .nivel h3 { gap: 5px 10px; font-size: 18px; line-height: 1.3; color: #000; }
+.page-visao-geral .nivel .faixa { font-size: 15px; font-weight: 600; color: #000; }
+.page-visao-geral .nivel p { margin-top: 4px; font-size: 16px; line-height: 1.35; color: #000; }
+/* Nível selecionado = o mais grave entre as cozinhas (mesmo destaque da tela da cozinha, um pouco mais forte) */
+.page-visao-geral .nivel-atual { padding: 3px 10px; font-size: 13px; color: #000; }
+.page-visao-geral .nivel.ativo.nivel-normal { box-shadow: 0 0 0 2px var(--c-normal); }
+.page-visao-geral .nivel.ativo.nivel-atencao { box-shadow: 0 0 0 2px var(--c-atencao); }
+.page-visao-geral .nivel.ativo.nivel-critico { box-shadow: 0 0 0 2px var(--c-critico); }
+/* Cozinhas que estão em cada nível */
+.nivel-cozinhas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.nivel-cz {
+    padding: 2px 10px;
+    border: 1px solid rgba(0, 0, 0, .15);
+    border-radius: 20px;
+    background: #fff;
+    color: #000;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+.nivel-cz-vazio { color: #000; font-size: 14px; font-style: italic; line-height: 1.6; }
+@media (max-width: 760px) {
+    .page-visao-geral .campo-pesquisa input,
+    .page-visao-geral .form-add-cozinha input { width: 100%; }
+    .page-visao-geral .medidas { grid-template-columns: 1fr; }
+}
+
+/* Configurações: mesmas proporções e textos em preto da Visão geral (projetor) */
+.page-configuracoes .dashboard-intro { min-height: 88px; display: flex; align-items: center; padding-top: 20px; padding-bottom: 18px; }
+.page-configuracoes .dashboard-intro h1 { font-size: clamp(26px, 2.1vw, 32px); }
+.page-configuracoes .config-card { padding: 18px 22px; border-radius: 14px; color: #000; }
+.page-configuracoes .config-card h2 { font-size: 22px; line-height: 1.25; color: #000; }
+.page-configuracoes .card-subtitulo { margin-top: 4px; font-size: 16px; line-height: 1.35; color: #000; }
+.page-configuracoes .config-form-linha { gap: 12px 14px; margin-top: 14px; }
+.page-configuracoes .config-form-linha .campo { max-width: 360px; gap: 6px; }
+.page-configuracoes .campo label { font-size: 15px; font-weight: 600; color: #000; }
+.page-configuracoes .campo input { height: 50px; padding: 0 14px; border-radius: 10px; font-size: 17px; color: #000; }
+.page-configuracoes .btn-config { height: 44px; padding: 0 18px; border-radius: 10px; font-size: 16px; color: #000; }
+.page-configuracoes .btn-primario { height: 50px; padding: 0 22px; }
+.page-configuracoes .btn-perigo { color: #b42318; }
+.page-configuracoes .config-contador { font-size: 15px; color: #000; }
+.page-configuracoes .config-aviso { font-size: 15px; }
+.page-configuracoes .config-lista { margin-top: 14px; gap: 10px; }
+.page-configuracoes .config-item { padding: 12px 16px; border-left-width: 6px; border-radius: 12px; }
+.page-configuracoes .config-item-info { gap: 6px 12px; }
+.page-configuracoes .config-item-info strong { font-size: 20px; color: #000; }
+.page-configuracoes .config-id { font-size: 15px; color: #000; }
+.page-configuracoes .config-link { font-size: 15px; font-weight: 800; color: #000; }
+.page-configuracoes .config-editar { gap: 8px; }
+.page-configuracoes .config-editar input { width: 230px; height: 44px; padding: 0 12px; border-radius: 10px; font-size: 17px; color: #000; }
+.page-configuracoes .config-editar .btn-config { height: 44px; }
+.page-configuracoes .config-vazio { font-size: 16px; color: #000; }
+@media (max-width: 620px) {
+    .page-configuracoes .config-editar input { width: 100%; }
+}
 
 .page-cozinhas .dashboard-conteudo { padding-top: 14px; }
 .page-cozinhas .view { gap: 13px; }
@@ -830,8 +986,6 @@ button, select, input { font: inherit; }
     .sidebar-footer { margin-top: 10px; width: 100%; display: flex; align-items: center; gap: 12px; }
     .sidebar-user { margin-bottom: 0; }
     .sidebar-footer .btn-logout { width: auto; padding: 8px 14px; }
-    .cz-row { grid-template-columns: auto minmax(0, 1fr) auto; }
-    .cz-row-abrir { display: none; }
 }
 @media (max-width: 760px) {
     .side-link { flex: 1 1 140px; font-size: 12px; padding: 9px 10px; }
@@ -839,8 +993,6 @@ button, select, input { font: inherit; }
     .campo-pesquisa, .campo-pesquisa input, .form-add-cozinha, .form-add-cozinha input { width: 100%; }
     .form-add-cozinha { flex-wrap: wrap; }
     .form-add-cozinha button { flex: 1 1 100%; }
-    .cz-row { grid-template-columns: auto minmax(0, 1fr); }
-    .cz-row-leitura { grid-column: 2; text-align: left; }
 }
 
 /* Configurações */
