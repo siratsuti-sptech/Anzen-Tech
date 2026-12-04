@@ -1117,3 +1117,62 @@ button, select, input { font: inherit; }
     color: var(--c-critico-texto);
     font-size: 12px;
 }
+
+/* Tela da cozinha (dashboard): textos em preto como na Visão geral e Configurações,
+   fontes um pouco maiores (boa leitura em projetor) sem chegar ao tamanho daquelas telas */
+.page-cozinhas .cozinha-topo { gap: 8px 14px; }
+.page-cozinhas .cozinha-topo h2 { font-size: 24px; color: #000; }
+.page-cozinhas .cozinha-topo .selo { padding: 3px 10px; font-size: 13px; font-weight: 800; color: #000; }
+.page-cozinhas .cozinha-topo .selo-normal { background: #86e0a8; }
+.page-cozinhas .cozinha-topo .selo-atencao { background: #f3c34b; }
+.page-cozinhas .cozinha-topo .selo-critico { background: #ff9b91; }
+.page-cozinhas .cozinha-topo .selo-sem-dados { background: #d5dde7; }
+.page-cozinhas .card-subtitulo { font-size: 14px; color: #000; }
+
+/* Filtros */
+.page-cozinhas .campo label { font-size: 14px; font-weight: 600; color: #000; }
+.page-cozinhas .campo select,
+.page-cozinhas .campo input { height: 42px; font-size: 15px; color: #000; }
+.page-cozinhas .btn-filtro { font-size: 13px; color: #000; }
+.page-cozinhas .filtros .btn-filtro { height: 42px; }
+.page-cozinhas .filtro-aviso { font-size: 14px; }
+.page-cozinhas .aviso-conexao { font-size: 14px; }
+
+/* Cartões de sensor (o número segue a cor do status) */
+.page-cozinhas .kpi-label { font-size: 15px; font-weight: 600; color: #000; }
+.page-cozinhas .kpi-valor { font-size: clamp(30px, 2.4vw, 34px); }
+.page-cozinhas .kpi-valor span { font-size: 14px; font-weight: 700; color: #000; }
+.page-cozinhas .kpi-status { font-size: 14px; }
+.page-cozinhas .kpi-detalhe { font-size: 13px; color: #000; }
+.page-cozinhas .kpi-offline { font-size: 12px; color: #000; }
+
+/* Gráfico e histórico */
+.page-cozinhas .card-grafico h2,
+.page-cozinhas .card-historico h2 { font-size: 17px; color: #000; }
+.page-cozinhas .grafico-vazio { font-size: 14px; color: #000; }
+.page-cozinhas .resumo-texto { font-size: 13px; color: #000; }
+.page-cozinhas .chip { font-size: 13px; color: #000; }
+.page-cozinhas .grupo-mes h3 { font-size: 13px; color: #000; }
+.page-cozinhas .item-texto strong { font-size: 14px; }
+.page-cozinhas .item-texto time { font-size: 13px; color: #000; }
+.page-cozinhas .selo-ativo { font-size: 12px; color: #000; }
+.page-cozinhas .historico-vazio { font-size: 14px; color: #000; }
+.page-cozinhas .btn-mais,
+.page-cozinhas .btn-limpar { font-size: 13px; color: #000; }
+
+/* Painel de filtro do histórico */
+.page-cozinhas .filtro-bloco legend { font-size: 14px; color: #000; }
+.page-cozinhas .filtro-ajuda { font-size: 13px; color: #000; }
+.page-cozinhas .atalho { font-size: 13px; color: #000; }
+.page-cozinhas .campo-data-hist { font-size: 13px; color: #000; }
+.page-cozinhas .campo-data-hist input { font-size: 14px; color: #000; }
+.page-cozinhas .opcao-tipo span { font-size: 13px; color: #000; }
+.page-cozinhas .btn-aplicar { font-size: 14px; }
+.page-cozinhas .filtro-erro { font-size: 13px; }
+
+/* Medidas a serem tomadas */
+.page-cozinhas .medidas-titulo { font-size: 17px; color: #000; }
+.page-cozinhas .nivel h3 { font-size: 15px; color: #000; }
+.page-cozinhas .nivel .faixa { font-size: 13px; font-weight: 600; color: #000; }
+.page-cozinhas .nivel p { font-size: 14px; color: #000; }
+.page-cozinhas .nivel-atual { font-size: 12px; color: #000; }
