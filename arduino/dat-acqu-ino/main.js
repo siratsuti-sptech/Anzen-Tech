@@ -9,10 +9,25 @@ const SERVIDOR_PORTA = 3300;
 // habilita ou desabilita a inserção de dados no banco de dados
 const HABILITAR_OPERACAO_INSERIR = true;
 
-// sensores simulados: cada objeto representa um sensor que usa o valor do sensor real multiplicado por um fator
+// sensor físico ligado no Arduino (fkSensor das leituras reais)
+const ID_SENSOR_REAL = 1;
+
+// SENSORES SIMULADOS
+// Cada objeto representa um sensor que usa o valor do sensor real multiplicado por um fator.
+// A dashboard nova monitora várias cozinhas e cada cozinha tem no mínimo 2 sensores, então agora
+// TODOS os sensores cadastrados no banco (INSERT INTO sensor: ids 1 a 10) recebem leituras:
+// o 1 é o sensor real do Arduino e os de 2 a 10 são simulados a partir dele.
+// (os sensores 2 e 3 continuam com os mesmos fatores de antes)
 const SENSORES_SIMULADOS = [
     { fkSensor: 2, fator: 0.8 },
-    { fkSensor: 3, fator: 1.50 }
+    { fkSensor: 3, fator: 1.50 },
+    { fkSensor: 4, fator: 0.6 },
+    { fkSensor: 5, fator: 1.2 },
+    { fkSensor: 6, fator: 0.45 },
+    { fkSensor: 7, fator: 1.1 },
+    { fkSensor: 8, fator: 0.7 },
+    { fkSensor: 9, fator: 1.35 },
+    { fkSensor: 10, fator: 0.55 }
 ];
 
 // limites de estado (ppm) - mesmas regras do Arduino
@@ -27,10 +42,9 @@ const classificarEstado = (ppm) => {
     return 'NORMAL';
 };
 
-// arrays dos sensores simulados, indexados pelo fkSensor (ex.: { 2: [], 3: [] })
-const valoresSimulados = Object.fromEntries(
-    SENSORES_SIMULADOS.map((sensor) => [sensor.fkSensor, []])
-);
+// arrays dos sensores simulados, indexados pelo fkSensor (ex.: { 2: [], 3: [], ... 10: [] })
+const valoresSimulados = {};
+SENSORES_SIMULADOS.forEach((sensor) => { valoresSimulados[sensor.fkSensor] = []; });
 
 // função para comunicação serial
 const serial = async (
@@ -40,7 +54,7 @@ const serial = async (
     // conexão com o banco de dados MySQL
     let poolBancoDados = mysql.createPool(
         {
-            host: 'localhost',
+            host: '172.20.10.6',
             user: 'aluno',
             password: 'Sptech#2024',
             database: 'anzen_glp',
@@ -71,34 +85,19 @@ const serial = async (
     // processa os dados recebidos do Arduino
     arduino.pipe(new serialport.ReadlineParser({ delimiter: '\r\n' })).on('data', async (data) => {
         const linha = data.trim();
-        const fkSensor = 1;
-        //console.log(linha);
         console.log(data);
-        const valores = data.split(";");
+        const valores = linha.split(";");
         const sensorGas = parseFloat(valores[0]);
         const situacao = valores[1];
-        
+
         const situacoesValidas = ['NORMAL', 'RISCO', 'CRITICO'];
         if (valores.length !== 2 || isNaN(sensorGas) || !situacoesValidas.includes(situacao)) {
-        console.warn('Linha ignorada:', linha);
-        return;
-    }
+            console.warn('Linha ignorada:', linha);
+            return;
+        }
 
         // armazena os valores dos sensores nos arrays correspondentes
         valoresSensorGas.push(sensorGas);
-
-        // insere os dados no banco de dados (se habilitado)
-        if (HABILITAR_OPERACAO_INSERIR) {
-        //try {
-            await poolBancoDados.execute(
-                'INSERT INTO leituraSensor (ppm, situacao, dataHora, fkSensor) VALUES (?, ?, current_timestamp(), 1)',
-                [sensorGas, situacao]
-            );
-            console.log('valores inseridos no banco:', sensorGas, situacao);
-        //} catch (erro) {
-            //console.error('Erro ao inserir no banco:', erro.message);
-        //}
-    }
 
         // gera os valores dos sensores simulados a partir do valor real
         const leiturasSimuladas = SENSORES_SIMULADOS.map((sensor) => {
@@ -110,19 +109,38 @@ const serial = async (
             };
         });
 
-        // guarda nos arrays e insere no banco (se habilitado)
-        await Promise.all(leiturasSimuladas.map(async (leitura) => {
+        // guarda nos arrays
+        leiturasSimuladas.forEach((leitura) => {
             valoresSimulados[leitura.fkSensor].push(leitura.ppm);
+        });
 
-            if (HABILITAR_OPERACAO_INSERIR) {
+        // insere os dados no banco (se habilitado)
+        if (HABILITAR_OPERACAO_INSERIR) {
+            try {
                 await poolBancoDados.execute(
                     'INSERT INTO leituraSensor (ppm, situacao, dataHora, fkSensor) VALUES (?, ?, current_timestamp(), ?)',
-                    [leitura.ppm, leitura.situacao, leitura.fkSensor]
+                    [sensorGas, situacao, ID_SENSOR_REAL]
                 );
-                console.log(`valores simulados inseridos (sensor ${leitura.fkSensor}):`, leitura.ppm, leitura.situacao);
+                console.log('valores inseridos no banco:', sensorGas, situacao);
+
+                // um único INSERT com todas as leituras simuladas (mais leve que um INSERT por sensor)
+                // (dataHora = current_timestamp() do MySQL, igual à leitura real, para os horários baterem)
+                if (leiturasSimuladas.length > 0) {
+                    const linhasSql = leiturasSimuladas.map(() => '(?, ?, current_timestamp(), ?)').join(', ');
+                    const parametros = [];
+                    leiturasSimuladas.forEach((leitura) => parametros.push(leitura.ppm, leitura.situacao, leitura.fkSensor));
+                    await poolBancoDados.execute(
+                        'INSERT INTO leituraSensor (ppm, situacao, dataHora, fkSensor) VALUES ' + linhasSql,
+                        parametros
+                    );
+                    console.log(`valores simulados inseridos (${leiturasSimuladas.length} sensores):`,
+                        leiturasSimuladas.map((l) => `${l.fkSensor}=${l.ppm}`).join(' '));
+                }
+            } catch (erro) {
+                console.error('Erro ao inserir no banco:', erro.message);
             }
-        }));
-});
+        }
+    });
 
     // evento para lidar com erros na comunicação serial
     arduino.on('error', (mensagem) => {
@@ -153,11 +171,13 @@ const servidor = (
         return response.json(valoresSensorGas);
     });
 
-    // endpoints dos sensores simulados: /sensores/gas2 e /sensores/gas3
-    SENSORES_SIMULADOS.forEach((sensor) => {
-        app.get(`/sensores/gas${sensor.fkSensor}`, (_, response) => {
-            return response.json(valoresSimulados[sensor.fkSensor]);
-        });
+    // endpoints dos sensores simulados: /sensores/gas2, /sensores/gas3 ... /sensores/gas10
+    app.get('/sensores/gas:fkSensor', (request, response) => {
+        const valores = valoresSimulados[Number(request.params.fkSensor)];
+        if (!valores) {
+            return response.status(404).json({ erro: 'Sensor simulado não encontrado' });
+        }
+        return response.json(valores);
     });
 }
 

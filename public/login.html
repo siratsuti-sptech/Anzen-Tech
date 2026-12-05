@@ -9,6 +9,7 @@
     <title>AnzenTech | Login</title>
 
     <script src="./js/sessao.js"></script>
+    <script src="./js/alertas-push.js"></script>
 
     <link rel="stylesheet" href="./css/styles.css">
     <link rel="icon" href="./assets/icon/favicon2.ico">
@@ -117,6 +118,7 @@
             sessionStorage.setItem("EMAIL_USUARIO", usuario.email);
             sessionStorage.setItem("NOME_USUARIO", usuario.nome);
             sessionStorage.setItem("ID_USUARIO", usuario.id);
+            sessionStorage.setItem("ID_ESTABELECIMENTO", usuario.estabelecimentoId);
             sessionStorage.setItem("AQUARIOS", JSON.stringify(Array.isArray(usuario.aquarios) ? usuario.aquarios : []));
 
             window.location = "./dashboard/dashboard.html";
