@@ -1,185 +1,98 @@
-/* Notificações push de alerta crítico (canto inferior direito).
+/* Notificação push de alerta crítico (canto inferior direito).
    Carregado sozinho pelo js/alertas-push.js em todas as páginas (site e dashboard).
    As cores e os tamanhos de fonte são os mesmos da dashboard (css/dashboard-style.css). */
 
 .alertas-push {
     --ap-azul: #0f2542;
     --ap-texto-secundario: #6b7a90;
-    --ap-texto-corpo: #42516a;
     --ap-critico: #d92d20;
-    --ap-critico-texto: #a61b12;
     --ap-critico-fundo: #fff3f1;
     --ap-critico-borda: #f3c3be;
-    --ap-normal-texto: #15803d;
+    --ap-normal: #15803d;
     --ap-normal-fundo: #f1fbf5;
     --ap-normal-borda: #bfe5cd;
-    --ap-atencao: #e9a11b;
-    --ap-atencao-texto: #946900;
-    --ap-atencao-fundo: #fffaeb;
-    --ap-atencao-borda: #f1dca3;
-    --ap-verde: #22d36b;
 
     position: fixed;
     right: 20px;
     bottom: 20px;
     z-index: 2147483000;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 10px;
-    width: 340px;
-    max-width: calc(100vw - 32px);
-    max-height: calc(100vh - 40px);
-    overflow-x: hidden;
-    overflow-y: auto;
-    padding: 4px;
-    margin: -4px;
-    font-family: Arial, Helvetica, sans-serif;
-    color: var(--ap-azul);
-    pointer-events: none;
-}
-.alertas-push *, .alertas-push *::before, .alertas-push *::after { box-sizing: border-box; }
-.alertas-push:empty { display: none; }
-
-/* Cartão da notificação (mesmo visual do card "crítico" da visão geral) */
-.ap-toast {
-    position: relative;
-    width: 100%;
-    padding: 12px 38px 12px 14px;
+    width: 260px;
+    max-width: calc(100vw - 24px);
+    padding: 9px 10px 9px 12px;
     border: 1px solid var(--ap-critico-borda);
     border-left: 4px solid var(--ap-critico);
     border-radius: 10px;
     background: var(--ap-critico-fundo);
-    box-shadow: 0 10px 28px rgba(15, 37, 66, 0.16), 0 2px 6px rgba(15, 37, 66, 0.06);
-    pointer-events: auto;
-    animation: ap-entrar .32s cubic-bezier(.2, .9, .3, 1.15) both;
+    box-shadow: 0 8px 22px rgba(15, 37, 66, 0.14), 0 2px 5px rgba(15, 37, 66, 0.05);
+    font-family: Arial, Helvetica, sans-serif;
+    color: var(--ap-azul);
+    animation: ap-entrar .3s cubic-bezier(.2, .9, .3, 1.15) both;
 }
-.ap-toast.ap-sem-animacao { animation: none; }
-.ap-toast.ap-saindo { animation: ap-sair .25s ease-in both; }
+.alertas-push *, .alertas-push *::before, .alertas-push *::after { box-sizing: border-box; }
+.alertas-push.ap-sem-animacao { animation: none; }
+.alertas-push.ap-saindo { animation: ap-sair .22s ease-in both; }
 
-.ap-topo { display: flex; align-items: center; gap: 8px; }
+.ap-topo { display: flex; align-items: center; gap: 7px; }
 .ap-icone {
     flex: 0 0 auto;
     display: grid;
     place-items: center;
-    width: 22px;
-    height: 22px;
+    width: 18px;
+    height: 18px;
     border-radius: 50%;
     background: var(--ap-critico);
     color: #fff;
-    font-size: 13px;
+    font-size: 11px;
     font-weight: 700;
     line-height: 1;
     animation: ap-pulso 1.4s ease-in-out infinite;
 }
-.ap-titulo {
-    margin: 0;
-    min-width: 0;
-    font-size: 13px;
-    font-weight: 700;
-    line-height: 1.35;
-    color: var(--ap-azul);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-.ap-selo {
-    flex: 0 0 auto;
-    margin-left: auto;
-    padding: 3px 8px;
-    border-radius: 20px;
-    background: var(--ap-critico);
-    color: #fff;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: .2px;
-    white-space: nowrap;
-}
-
-.ap-leitura {
-    margin: 8px 0 0;
-    font-size: 25px;
-    line-height: 1.1;
-    font-weight: 700;
-    letter-spacing: -.45px;
-    color: var(--ap-critico);
-    font-variant-numeric: tabular-nums;
-}
-.ap-leitura span { color: var(--ap-texto-secundario); font-size: 12px; font-weight: 400; letter-spacing: 0; }
-.ap-sensor { margin: 2px 0 0; font-size: 11px; line-height: 1.35; color: var(--ap-texto-secundario); }
-.ap-acao { margin: 8px 0 0; font-size: 12px; line-height: 1.4; font-weight: 700; color: var(--ap-critico-texto); }
-
-.ap-rodape {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-top: 10px;
-    font-size: 11px;
-    color: var(--ap-texto-secundario);
-}
-.ap-rodape time { font-variant-numeric: tabular-nums; }
-.ap-abrir {
-    padding: 6px 11px;
-    border-radius: 8px;
-    background: var(--ap-verde);
-    color: var(--ap-azul);
-    font-size: 11px;
-    font-weight: 700;
-    text-decoration: none;
-    white-space: nowrap;
-    transition: background .18s ease;
-}
-.ap-abrir:hover { background: #19bf5d; }
-
+.ap-titulo { margin: 0; font-size: 13px; font-weight: 700; line-height: 1.3; color: var(--ap-critico); }
+.ap-contagem { margin-left: auto; font-size: 11px; color: var(--ap-texto-secundario); white-space: nowrap; }
 .ap-fechar {
-    position: absolute;
-    top: 8px;
-    right: 8px;
+    flex: 0 0 auto;
     display: grid;
     place-items: center;
-    width: 24px;
-    height: 24px;
+    width: 20px;
+    height: 20px;
+    margin-left: 2px;
     padding: 0;
     border: 0;
-    border-radius: 6px;
+    border-radius: 5px;
     background: transparent;
     color: var(--ap-texto-secundario);
     font: inherit;
-    font-size: 17px;
+    font-size: 16px;
     line-height: 1;
     cursor: pointer;
-    transition: background .18s ease, color .18s ease;
 }
+.ap-contagem:empty + .ap-fechar { margin-left: auto; }
 .ap-fechar:hover { background: rgba(15, 37, 66, .07); color: var(--ap-azul); }
 
-/* Quando a cozinha sai do crítico, a notificação avisa e fecha sozinha */
-.ap-toast.ap-resolvido { background: var(--ap-normal-fundo); border-color: var(--ap-normal-borda); border-left-color: var(--ap-normal-texto); }
-.ap-toast.ap-resolvido .ap-icone { background: var(--ap-normal-texto); animation: none; }
-.ap-toast.ap-resolvido .ap-selo { background: var(--ap-normal-texto); }
-.ap-toast.ap-resolvido .ap-leitura { color: var(--ap-normal-texto); }
-.ap-toast.ap-resolvido .ap-acao { color: var(--ap-texto-corpo); font-weight: 400; }
-.ap-toast.ap-resolvido.ap-atencao { background: var(--ap-atencao-fundo); border-color: var(--ap-atencao-borda); border-left-color: var(--ap-atencao); }
-.ap-toast.ap-resolvido.ap-atencao .ap-icone,
-.ap-toast.ap-resolvido.ap-atencao .ap-selo { background: var(--ap-atencao); }
-.ap-toast.ap-resolvido.ap-atencao .ap-leitura { color: var(--ap-atencao-texto); }
-
-/* "Fechar todas" quando há mais de uma notificação */
-.ap-fechar-todas {
-    padding: 6px 11px;
-    border: 1px solid #dce3eb;
-    border-radius: 8px;
-    background: #fff;
-    color: var(--ap-texto-corpo);
-    font: inherit;
-    font-size: 11px;
-    font-weight: 700;
-    cursor: pointer;
-    pointer-events: auto;
-    box-shadow: 0 3px 12px rgba(15, 37, 66, 0.08);
-    transition: border-color .18s ease, background .18s ease;
+/* Uma linha por cozinha: nome à esquerda, maior PPM à direita (clica e abre o painel) */
+.ap-lista { list-style: none; margin: 6px 0 0; padding: 0; }
+.ap-lista:empty { display: none; }
+.ap-lista a {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 3px 4px 3px 25px;
+    border-radius: 6px;
+    color: var(--ap-azul);
+    font-size: 12px;
+    text-decoration: none;
 }
-.ap-fechar-todas:hover { border-color: #8fcda8; background: #f0fbf4; }
+.ap-lista a:hover { background: rgba(217, 45, 32, .07); }
+.ap-cozinha { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ap-lista b { color: var(--ap-critico); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ap-lista small { color: var(--ap-texto-secundario); font-size: 10px; font-weight: 400; }
+.ap-mais a { color: var(--ap-texto-secundario); font-size: 11px; }
+
+/* Nenhuma cozinha crítica: fica verde e some sozinha */
+.alertas-push.ap-resolvido { background: var(--ap-normal-fundo); border-color: var(--ap-normal-borda); border-left-color: var(--ap-normal); }
+.ap-resolvido .ap-icone { background: var(--ap-normal); animation: none; }
+.ap-resolvido .ap-titulo { color: var(--ap-normal); }
 
 @keyframes ap-entrar {
     from { opacity: 0; transform: translateX(calc(100% + 24px)); }
@@ -190,22 +103,21 @@
 }
 @keyframes ap-pulso {
     0%, 100% { box-shadow: 0 0 0 0 rgba(217, 45, 32, .45); }
-    50% { box-shadow: 0 0 0 6px rgba(217, 45, 32, 0); }
+    50% { box-shadow: 0 0 0 5px rgba(217, 45, 32, 0); }
 }
 
 /* Telas grandes: mesmo aumento de fonte da dashboard */
 @media (min-width: 1600px) {
-    .alertas-push { width: 370px; }
+    .alertas-push { width: 280px; }
     .ap-titulo { font-size: 14px; }
-    .ap-leitura { font-size: 29px; }
-    .ap-acao { font-size: 13px; }
-    .ap-sensor, .ap-rodape { font-size: 12px; }
+    .ap-lista a { font-size: 13px; }
+    .ap-contagem { font-size: 12px; }
 }
 
 @media (max-width: 760px) {
-    .alertas-push { right: 12px; bottom: 12px; left: 12px; width: auto; max-width: none; }
+    .alertas-push { right: 12px; bottom: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .ap-toast, .ap-toast.ap-saindo, .ap-icone { animation: none; }
+    .alertas-push, .alertas-push.ap-saindo, .ap-icone { animation: none; }
 }
