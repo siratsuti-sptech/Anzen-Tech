@@ -195,6 +195,14 @@
             return requisitar('/leituras/eventos?' + parametros.toString());
         },
 
+        // Disponibilidade de hoje dos sensores de uma cozinha (% do dia, em intervalos de 15 s, com leitura):
+        // { segundosIntervalo, intervalosDoDia, disponibilidade, sensores: [{ idSensor, intervalos, disponibilidade }] }
+        disponibilidade: function (idCozinha) {
+            const cozinha = this.buscar(idCozinha);
+            if (!cozinha) return Promise.reject(new Error('Cozinha não encontrada.'));
+            return requisitar('/leituras/disponibilidade?sensores=' + cozinha.sensores.join(','));
+        },
+
         // Cadastra no banco. Resolve com a cozinha criada { id, nome, sensores }.
         adicionar: async function (nome) {
             const texto = String(nome || '').trim();

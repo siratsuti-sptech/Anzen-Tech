@@ -23,4 +23,9 @@ router.get("/eventos", function (req, res) {
     leituraController.buscarEventos(req, res);
 });
 
+// GET /leituras/disponibilidade?sensores=1,2,3  -> % do dia de hoje em que os sensores mandaram leitura
+router.get("/disponibilidade", function (req, res) {
+    leituraController.buscarDisponibilidade(req, res);
+});
+
 module.exports = router;

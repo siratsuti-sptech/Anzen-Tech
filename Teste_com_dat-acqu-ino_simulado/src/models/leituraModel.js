@@ -104,10 +104,37 @@ function buscarAgoraDoBanco() {
     return database.executar(instrucaoSql);
 }
 
+// Disponibilidade de hoje: o dia (desde 00:00) é dividido em intervalos de "segundosIntervalo" segundos.
+// Para cada sensor, conta em quantos desses intervalos chegou pelo menos uma leitura.
+function buscarDisponibilidadeHoje(idsSensores, segundosIntervalo) {
+
+    var instrucaoSql = `SELECT
+                        l.fkSensor,
+                        COUNT(DISTINCT FLOOR(TIME_TO_SEC(TIME(l.dataHora)) / ?)) AS intervalos
+                    FROM leituraSensor AS l
+                    WHERE l.fkSensor IN (?)
+                        AND l.dataHora >= CURDATE()
+                        AND l.dataHora <= NOW()
+                    GROUP BY l.fkSensor`;
+
+    console.log("Executando a instrução SQL: \n" + instrucaoSql);
+    return database.executar(instrucaoSql, [segundosIntervalo, idsSensores]);
+}
+
+// Quantos intervalos de "segundosIntervalo" segundos já começaram hoje (para sensores sem nenhuma leitura hoje).
+function buscarIntervalosDoDia(segundosIntervalo) {
+
+    var instrucaoSql = `SELECT FLOOR(TIME_TO_SEC(CURTIME()) / ?) + 1 AS intervalosDoDia`;
+
+    return database.executar(instrucaoSql, [segundosIntervalo]);
+}
+
 module.exports = {
     buscarUltimasLeituras,
     buscarLeiturasAtuais,
     buscarLeiturasPorPeriodo,
     buscarMinutosAcimaDoLimite,
-    buscarAgoraDoBanco
+    buscarAgoraDoBanco,
+    buscarDisponibilidadeHoje,
+    buscarIntervalosDoDia
 };

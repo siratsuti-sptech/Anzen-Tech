@@ -253,9 +253,56 @@ function buscarEventos(req, res) {
     });
 }
 
+// ===== Disponibilidade de hoje =====
+// O dia é dividido em intervalos de 15 s. Disponibilidade de um sensor = intervalos com pelo menos
+// uma leitura ÷ intervalos que já começaram hoje. A da cozinha é a média dos sensores pedidos.
+var SEGUNDOS_INTERVALO_DISPONIBILIDADE = 15;
+
+// GET /leituras/disponibilidade?sensores=1,2,3
+function buscarDisponibilidade(req, res) {
+
+    var ids = lerSensores(req.query.sensores);
+    if (ids === null) {
+        return res.status(400).send("Informe os sensores no formato sensores=1,2,3");
+    }
+
+    Promise.all([
+        leituraModel.buscarDisponibilidadeHoje(ids, SEGUNDOS_INTERVALO_DISPONIBILIDADE),
+        leituraModel.buscarIntervalosDoDia(SEGUNDOS_INTERVALO_DISPONIBILIDADE)
+    ]).then(function (resultados) {
+        var intervalosDoDia = Number((resultados[1][0] || {}).intervalosDoDia) || 1;
+        var porSensor = {};
+        resultados[0].forEach(function (linha) {
+            porSensor[linha.fkSensor] = Number(linha.intervalos);
+        });
+
+        var sensores = ids.map(function (id) {
+            var intervalos = Math.min(porSensor[id] || 0, intervalosDoDia);
+            return {
+                idSensor: id,
+                intervalos: intervalos,
+                disponibilidade: Math.round(intervalos / intervalosDoDia * 1000) / 10
+            };
+        });
+        var soma = sensores.reduce(function (total, s) { return total + s.intervalos / intervalosDoDia; }, 0);
+
+        res.status(200).json({
+            segundosIntervalo: SEGUNDOS_INTERVALO_DISPONIBILIDADE,
+            intervalosDoDia: intervalosDoDia,
+            disponibilidade: Math.round(soma / sensores.length * 1000) / 10, // em %, com 1 casa
+            sensores: sensores
+        });
+    }).catch(function (erro) {
+        console.log(erro);
+        console.log("Houve um erro ao calcular a disponibilidade dos sensores.", erro.sqlMessage);
+        res.status(500).json(erro.sqlMessage);
+    });
+}
+
 module.exports = {
     buscarUltimasLeituras,
     buscarLeiturasAtuais,
     buscarLeiturasPorPeriodo,
-    buscarEventos
+    buscarEventos,
+    buscarDisponibilidade
 };
